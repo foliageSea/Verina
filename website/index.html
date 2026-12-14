@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verina — 游戏攻略视频跟跑置顶小窗</title>
+    <meta
+      name="description"
+      content="Verina 是一款专为游戏攻略视频跟跑设计的轻量级 Windows 桌面置顶穿透小窗应用。全程无需切屏，支持鼠标穿透、全局快捷键控制播放与回退 2 秒、隐形悬停标签栏与后台内存释放。"
+    />
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- 顶部氛围光晕与微点阵纹理（延续 Verina 应用视觉基因） -->
+    <div class="ambient-glow" aria-hidden="true"></div>
+    <div class="ambient-dots" aria-hidden="true"></div>
+
+    <!-- 顶部导航栏 -->
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a href="#top" class="brand" aria-label="Verina 首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="512" height="512" rx="112" fill="#FFFFFF" />
+              <path d="M104 128 L188 128 L284 384 L208 384 Z" fill="#0A0A0C" />
+              <path d="M324 128 L408 128 L316 368 L276 260 Z" fill="#0A0A0C" />
+            </svg>
+          </span>
+          <span class="brand-name">Verina</span>
+          <span class="brand-version">v1.0.0</span>
+        </a>
+
+        <nav class="site-nav" aria-label="主导航">
+          <a href="#playground">实机交互</a>
+          <a href="#features">核心特性</a>
+          <a href="#shortcuts">全局快捷键</a>
+          <a href="#workflow">使用流程</a>
+          <a href="#faq">常见问题</a>
+        </nav>
+
+        <div class="header-actions">
+          <a
+            href="https://github.com/foliageSea/Verina"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-ghost btn-sm"
+            aria-label="访问 GitHub 仓库"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+              />
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <a
+            href="https://github.com/foliageSea/Verina/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-sm"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>下载 Windows 版</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero 主视觉区 -->
+      <section class="hero">
+        <div class="container hero-content">
+          <div class="hero-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Windows 轻量级桌面端 · 开源免费 · v1.0.0 现已发布</span>
+          </div>
+
+          <h1 class="hero-title">
+            看攻略跑全收集，<br />
+            <span class="title-accent">从此不再切屏</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            专为<strong>游戏攻略视频跟跑</strong>打造的桌面置顶穿透小窗。把 B 站、抖音攻略视频一键贴边置顶并开启鼠标穿透，激战与跑图时随时用全局快捷键暂停或回退 2 秒，让注意力始终留在游戏里。
+          </p>
+
+          <div class="hero-actions">
+            <a
+              href="https://github.com/foliageSea/Verina/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary btn-lg"
+            >
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>立即下载 Windows 版</span>
+            </a>
+            <a href="#playground" class="btn btn-secondary btn-lg">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              <span>在线体验穿透小窗</span>
+            </a>
+          </div>
+
+          <div class="hero-meta">
+            <span>
+              <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              480 × 300 置顶穿透小窗
+            </span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>
+              <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+              5 组游戏内全局热键
+            </span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>
+              <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+              一键释放后台标签内存
+            </span>
+          </div>
+        </div>
+
+        <!-- 沉浸式交互演练场（核心展示区） -->
+        <div class="container playground-wrap" id="playground">
+          <div class="playground-toolbar">
+            <div class="toolbar-left">
+              <span class="toolbar-pill">
+                <span class="status-dot" id="demoStatusDot"></span>
+                <span id="demoStatusText">置顶迷你小窗 · 鼠标穿透已激活</span>
+              </span>
+              <span class="toolbar-hint">在画面上移动或点击，亲测鼠标直接穿透小窗操作底层游戏</span>
+            </div>
+            <div class="toolbar-controls">
+              <div class="segmented" role="group" aria-label="切换窗口模式">
+                <button type="button" class="seg-btn is-active" data-demo-mode="mini">迷你穿透小窗</button>
+                <button type="button" class="seg-btn" data-demo-mode="full">完整应用窗口</button>
+              </div>
+              <div class="segmented" role="group" aria-label="切换停靠角" id="dockControlGroup">
+                <button type="button" class="seg-btn is-active" data-dock="left">停靠左下角</button>
+                <button type="button" class="seg-btn" data-dock="right">停靠右下角</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 16:9 模拟游戏屏幕容器 -->
+          <div class="game-stage" id="gameStage" tabindex="0" aria-label="Verina 游戏内实机交互演示区">
+            <img
+              src="./assets/game-backdrop.jpg"
+              alt="开放世界动作 RPG 遗迹山谷探索游戏画面"
+              class="game-backdrop"
+              draggable="false"
+            />
+            <div class="game-vignette" aria-hidden="true"></div>
+
+            <!-- 极简游戏内氛围 HUD 装饰（纯点缀，干净高级） -->
+            <div class="game-hud-top" aria-hidden="true">
+              <div class="game-compass">
+                <span>W</span>
+                <span>NW</span>
+                <span class="compass-active">N · 遗迹高塔 142m</span>
+                <span>NE</span>
+                <span>E</span>
+              </div>
+              <div class="game-fps">
+                <span class="fps-dot"></span>
+                <span>144 FPS</span>
+                <span class="fps-sep">|</span>
+                <span id="hudMemStat">Verina 内存 168 MB</span>
+              </div>
+            </div>
+
+            <!-- 鼠标穿透准星与点击波纹层 -->
+            <div class="passthrough-cursor" id="passthroughCursor" aria-hidden="true">
+              <div class="cursor-ring"></div>
+              <div class="cursor-label" id="cursorLabel">穿透小窗 · 操控游戏中</div>
+            </div>
+            <div class="ripple-layer" id="rippleLayer" aria-hidden="true"></div>
+
+            <!-- 全局快捷键触发时的浮层 OSD 提示 -->
+            <div class="osd-toast" id="osdToast" role="status" aria-live="polite">
+              <span class="osd-kbd" id="osdKbd">Alt + 2</span>
+              <span class="osd-msg" id="osdMsg">已切换至置顶迷你小窗</span>
+            </div>
+
+            <!-- ========== 形态 A：Verina 置顶穿透迷你小窗 (480×300 比例) ========== -->
+            <div class="verina-mini is-left" id="verinaMini" aria-label="Verina 置顶迷你小窗">
+              <div class="mini-frame">
+                <img
+                  src="./assets/guide-frame.jpg"
+                  alt="全收集攻略视频画面"
+                  class="mini-video-img"
+                  id="miniVideoImg"
+                  draggable="false"
+                />
+                <div class="mini-video-scrim"></div>
+
+                <!-- 模拟网页全屏标记 & 攻略标题 -->
+                <div class="mini-top-meta" id="miniTopMeta">
+                  <span class="mini-tag">Bilibili · 全收集跟跑 P14</span>
+                  <span class="mini-pin-badge">置顶穿透</span>
+                </div>
+
+                <!-- 还原 Verina 真实设计：右上角独立可点击的关闭/收起托盘按钮 -->
+                <button
+                  type="button"
+                  class="mini-close-btn"
+                  id="miniCloseBtn"
+                  title="悬停此处恢复交互 · 点击切换回完整窗口"
+                  aria-label="退出迷你模式并展开窗口"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+
+                <!-- 暂停状态中心标识 -->
+                <div class="mini-pause-overlay" id="miniPauseOverlay" aria-hidden="true">
+                  <div class="mini-pause-circle">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="8 5 19 12 8 19 8 5" />
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- 底部模拟视频进度条（网页全屏时自动隐藏 Chrome 感更强） -->
+                <div class="mini-player-bar" id="miniPlayerBar">
+                  <div class="mini-progress-track">
+                    <div class="mini-progress-fill" id="miniProgressFill"></div>
+                  </div>
+                  <div class="mini-player-info">
+                    <span class="mini-play-state" id="miniPlayState">播放中</span>
+                    <span class="mini-timecode" id="miniTimecode">04:18 / 12:40</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ========== 形态 B：Verina 完整桌面应用窗口 ========== -->
+            <div class="verina-full is-hidden" id="verinaFull" aria-label="Verina 完整窗口界面">
+              <!-- 毛玻璃标题栏（支持切换 Win / Mac 风格） -->
+              <div class="app-titlebar" id="appTitlebar">
+                <div class="app-titlebar-title">Verina</div>
+                <div class="app-window-controls style-win" id="windowControls">
+                  <!-- Win 风格按钮 -->
+                  <div class="win-controls">
+                    <span class="win-btn" aria-hidden="true">─</span>
+                    <span class="win-btn" aria-hidden="true">□</span>
+                    <button type="button" class="win-btn win-close" id="fullToMiniBtn" title="切换至迷你小窗 (Alt+2)">×</button>
+                  </div>
+                  <!-- Mac 风格按钮 -->
+                  <div class="mac-controls">
+                    <button type="button" class="mac-dot mac-close" id="fullToMiniBtnMac" title="切换至迷你小窗 (Alt+2)"></button>
+                    <span class="mac-dot mac-min" aria-hidden="true"></span>
+                    <span class="mac-dot mac-max" aria-hidden="true"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 工具栏与地址栏 -->
+              <div class="app-toolbar">
+                <div class="toolbar-icon-group">
+                  <button type="button" class="app-icon-btn" id="btnAppHome" title="返回本地导航页">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  </button>
+                  <button type="button" class="app-icon-btn" id="btnAppScreenshot" title="一键截图到剪贴板">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                  </button>
+                </div>
+
+                <div class="app-address-bar" id="appAddressBar">
+                  <span class="addr-text" id="addrText">https://www.bilibili.com/video/BV1VerinaGuide</span>
+                </div>
+
+                <div class="toolbar-icon-group">
+                  <button type="button" class="app-icon-btn" id="btnToggleWinMac" title="切换 Win / Mac 标题栏按钮风格">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 主内容区（含左侧隐形悬停标签栏） -->
+              <div class="app-body">
+                <!-- 左侧隐形悬停标签抽屉（1:1 复刻 Verina 交互） -->
+                <aside class="app-sidebar" id="appSidebar" aria-label="悬停标签页栏">
+                  <div class="sidebar-panel">
+                    <div class="sidebar-head">
+                      <span>标签页</span>
+                      <button
+                        type="button"
+                        class="sidebar-action-btn"
+                        id="btnReleaseMemory"
+                        title="释放后台页面实例，降低游戏内存占用"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+                        <span id="releaseBtnLabel">释放内存</span>
+                      </button>
+                    </div>
+                    <div class="sidebar-tabs" id="sidebarTabs">
+                      <button type="button" class="sidebar-tab" data-tab="home">
+                        <span class="tab-dot"></span>
+                        <span class="tab-title">导航页 · 快速入口</span>
+                      </button>
+                      <button type="button" class="sidebar-tab is-active" data-tab="guide">
+                        <span class="tab-dot is-live"></span>
+                        <span class="tab-title">遗迹全收集跟跑 P14</span>
+                        <span class="tab-badge">活跃</span>
+                      </button>
+                      <button type="button" class="sidebar-tab" data-tab="boss" data-bg-loaded="true">
+                        <span class="tab-dot is-live"></span>
+                        <span class="tab-title">深渊 Boss 无伤弹反</span>
+                        <span class="tab-badge tab-mem-badge">后台</span>
+                      </button>
+                      <button type="button" class="sidebar-tab" data-tab="map" data-bg-loaded="true">
+                        <span class="tab-dot is-live"></span>
+                        <span class="tab-title">全区域互动地图</span>
+                        <span class="tab-badge tab-mem-badge">后台</span>
+                      </button>
+                    </div>
+                    <div class="sidebar-foot" id="sidebarFoot">
+                      悬停左缘呼出 · 当前已加载 3 个页面
+                    </div>
+                  </div>
+                  <div class="sidebar-handle" aria-hidden="true">
+                    <span class="handle-pill"></span>
+                  </div>
+                </aside>
+
+                <!-- 视图 1：攻略视频播放视图 -->
+                <div class="app-view app-view-guide" id="viewGuide">
+                  <img src="./assets/guide-frame.jpg" alt="攻略视频播放画面" class="guide-full-img" draggable="false" />
+                  <div class="guide-overlay-bar">
+                    <div class="guide-overlay-left">
+                      <span class="guide-chip">哔哩哔哩</span>
+                      <span class="guide-name">【保姆级跟跑】遗迹山谷全宝箱 &amp; 符文石碑路线 P14</span>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-xs" id="btnQuickMini">
+                      Alt + 2 一键贴边穿透
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 视图 2：内置本地导航页（像素级还原 HomePage.vue） -->
+                <div class="app-view app-view-home is-hidden" id="viewHome">
+                  <div class="home-mock-glow" aria-hidden="true"></div>
+                  <div class="home-mock-inner">
+                    <div class="home-mock-badge">
+                      <span class="home-mock-dot"></span>
+                      <span>快速导航</span>
+                    </div>
+                    <div class="home-mock-title">Verina</div>
+                    <p class="home-mock-sub">选择一个站点开始浏览，或在上方地址栏直接输入网址</p>
+
+                    <div class="home-site-grid">
+                      <button type="button" class="home-site-card" data-open-guide="bilibili">
+                        <span class="site-icon-box">
+                          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7.5 4.5L10 7M16.5 4.5L14 7" stroke="#FB7299" stroke-width="1.8" stroke-linecap="round" />
+                            <rect x="3.5" y="7" width="17" height="12.5" rx="3.5" stroke="#FB7299" stroke-width="1.8" />
+                            <path d="M8.5 12.2V14.2M15.5 12.2V14.2" stroke="#FB7299" stroke-width="2" stroke-linecap="round" />
+                            <path d="M10.2 15.8C10.9 16.5 13.1 16.5 13.8 15.8" stroke="#FB7299" stroke-width="1.5" stroke-linecap="round" />
+                          </svg>
+                        </span>
+                        <span class="site-text">
+                          <strong>哔哩哔哩</strong>
+                          <small>干杯 (゜-゜)つロ 弹幕视频网</small>
+                          <code>bilibili.com</code>
+                        </span>
+                      </button>
+
+                      <button type="button" class="home-site-card" data-open-guide="douyin">
+                        <span class="site-icon-box">
+                          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M15.6 4.2C16.2 5.9 17.6 7.1 19.4 7.4V10.1C18.1 10 16.8 9.6 15.7 8.9V14.4C15.7 17.5 13.2 20 10.1 20C7.5 20 5.3 18.2 4.7 15.8C4.1 13.1 5.8 10.4 8.5 9.8C9.1 9.7 9.7 9.7 10.3 9.8V12.6C9.3 12.3 8.1 12.8 7.7 13.8C7.2 14.9 7.8 16.3 9 16.8C10.3 17.3 11.8 16.5 12 15.1V4.2H15.6Z" fill="#25F4EE" transform="translate(-0.7, -0.5)" opacity="0.85" />
+                            <path d="M15.6 4.2C16.2 5.9 17.6 7.1 19.4 7.4V10.1C18.1 10 16.8 9.6 15.7 8.9V14.4C15.7 17.5 13.2 20 10.1 20C7.5 20 5.3 18.2 4.7 15.8C4.1 13.1 5.8 10.4 8.5 9.8C9.1 9.7 9.7 9.7 10.3 9.8V12.6C9.3 12.3 8.1 12.8 7.7 13.8C7.2 14.9 7.8 16.3 9 16.8C10.3 17.3 11.8 16.5 12 15.1V4.2H15.6Z" fill="#FE2C55" transform="translate(0.7, 0.5)" opacity="0.9" />
+                            <path d="M15.6 4.2C16.2 5.9 17.6 7.1 19.4 7.4V10.1C18.1 10 16.8 9.6 15.7 8.9V14.4C15.7 17.5 13.2 20 10.1 20C7.5 20 5.3 18.2 4.7 15.8C4.1 13.1 5.8 10.4 8.5 9.8C9.1 9.7 9.7 9.7 10.3 9.8V12.6C9.3 12.3 8.1 12.8 7.7 13.8C7.2 14.9 7.8 16.3 9 16.8C10.3 17.3 11.8 16.5 12 15.1V4.2H15.6Z" fill="#F8FAFC" />
+                          </svg>
+                        </span>
+                        <span class="site-text">
+                          <strong>抖音</strong>
+                          <small>记录美好生活 · 短视频与直播</small>
+                          <code>douyin.com</code>
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 交互快捷键控制条（支持点击或直接按键盘体验） -->
+          <div class="hotkey-deck" aria-label="全局快捷键交互控制台">
+            <div class="hotkey-deck-label">
+              <span>点按下方热键（或直接按下键盘对应组合键）即时操控演示小窗：</span>
+            </div>
+            <div class="hotkey-buttons">
+              <button type="button" class="hotkey-btn" data-action="toggle-play">
+                <kbd>Alt + 1</kbd>
+                <span>播放 / 暂停</span>
+              </button>
+              <button type="button" class="hotkey-btn" data-action="toggle-mini">
+                <kbd>Alt + 2</kbd>
+                <span>切换迷你小窗</span>
+              </button>
+              <button type="button" class="hotkey-btn" data-action="toggle-webfull">
+                <kbd>Alt + 3</kbd>
+                <span>网页全屏</span>
+              </button>
+              <button type="button" class="hotkey-btn" data-action="seek-back">
+                <kbd>Alt + J</kbd>
+                <span>后退 2 秒</span>
+              </button>
+              <button type="button" class="hotkey-btn" data-action="seek-forward">
+                <kbd>Alt + K</kbd>
+                <span>前进 2 秒</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 核心特性 Bento Grid -->
+      <section class="section" id="features">
+        <div class="container">
+          <div class="section-head">
+            <span class="section-kicker">核心特性</span>
+            <h2 class="section-title">为游戏跟跑打磨的每一处克制细节</h2>
+            <p class="section-desc">
+              没有冗余插件与弹窗打扰，围绕「边玩边看攻略」的真实痛点做减法，把每一帧画面和每一兆内存都还给游戏。
+            </p>
+          </div>
+
+          <div class="bento-grid">
+            <!-- 大卡 1：置顶穿透小窗 -->
+            <article class="bento-card bento-span-2 reveal">
+              <div class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="11" y="11" width="8" height="7" rx="1.2"/></svg>
+              </div>
+              <div class="card-badge">核心体验</div>
+              <h3>置顶迷你小窗，全程鼠标穿透</h3>
+              <p>
+                按下 <kbd class="inline-kbd">Alt + 2</kbd> 瞬间缩至 <code>480 × 300</code> 黄金比例并贴靠屏幕左下角或右下角，以 <code>screen-saver</code> 最高层级置顶悬浮。同时开启全区域鼠标事件穿透，移动视角、点技能或点击地图边界绝不误触小窗；仅在鼠标悬停右上角关闭区时临时恢复点击。
+              </p>
+              <div class="mini-spec-row">
+                <div class="mini-spec">
+                  <strong>480 × 300</strong>
+                  <span>黄金小窗尺寸</span>
+                </div>
+                <div class="mini-spec">
+                  <strong>0 误触</strong>
+                  <span>底层事件透传</span>
+                </div>
+                <div class="mini-spec">
+                  <strong>左下 / 右下</strong>
+                  <span>自由切换停靠角</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- 卡片 2：游戏内全局控制 -->
+            <article class="bento-card reveal">
+              <div class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </div>
+              <h3>游戏内盲操，2 秒精准回看</h3>
+              <p>
+                Boss 出招太快没看清？收集路线走岔了一步？无需 <kbd class="inline-kbd">Alt + Tab</kbd> 切出游戏，左手顺手按下 <kbd class="inline-kbd">Alt + 1</kbd> 暂停，或 <kbd class="inline-kbd">Alt + J</kbd> / <kbd class="inline-kbd">Alt + K</kbd> 精准回退与快进 2 秒。
+              </p>
+            </article>
+
+            <!-- 卡片 3：隐形悬停标签栏与内存释放 -->
+            <article class="bento-card reveal">
+              <div class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+              </div>
+              <h3>隐形标签栏 &amp; 后台内存释放</h3>
+              <p>
+                标签栏默认收纳在左侧边缘的细微指示条后，悬停即滑出，支持拖拽排序、中键关闭与会话持久化。一键释放后台标签页实例，保留网址记录的同时大幅压低内存占用。
+              </p>
+            </article>
+
+            <!-- 卡片 4：本地快捷导航页 -->
+            <article class="bento-card reveal">
+              <div class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              </div>
+              <h3>本地导航页，直达攻略站</h3>
+              <p>
+                启动即达清爽本地导航页，内置<strong>哔哩哔哩</strong>与<strong>抖音</strong>快捷入口，点击即看、中键新标签打开；地址栏支持直接输入网址或关键词直达搜索。
+              </p>
+            </article>
+
+            <!-- 卡片 5：一键截图 -->
+            <article class="bento-card reveal">
+              <div class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <h3>一键截图直达剪贴板</h3>
+              <p>
+                看到好用的装备配装、解谜机关顺序或宝箱路线图，点击工具栏相机按钮，立即将当前标签页高清画面复制到系统剪贴板，随时贴给开黑队友。
+              </p>
+            </article>
+
+            <!-- 卡片 6：实时主题色 & 个性化配置（可互动！） -->
+            <article class="bento-card bento-span-3 reveal">
+              <div class="theme-card-layout">
+                <div class="theme-card-copy">
+                  <div class="card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                  </div>
+                  <h3>个性化主题色与系统托盘驻留</h3>
+                  <p>
+                    自由定制全局强调色、小窗停靠位置以及 Mac / Win 标题栏按钮风格。关闭窗口自动收起至系统托盘静默待命，随时双击托盘图标或快捷键唤回。试试点击右侧色板，实时预览 Verina 主题色系统：
+                  </p>
+                </div>
+
+                <div class="theme-picker-panel" aria-label="实时主题色切换演示">
+                  <div class="theme-picker-header">
+                    <span>当前强调色</span>
+                    <code id="activeHexCode">#F4C44E</code>
+                  </div>
+                  <div class="swatch-row" id="swatchRow">
+                    <button type="button" class="swatch is-active" data-color="#f4c44e" style="--sw: #f4c44e" title="默认琥珀金 (#f4c44e)" aria-label="默认琥珀金"></button>
+                    <button type="button" class="swatch" data-color="#38bdf8" style="--sw: #38bdf8" title="星海冰蓝 (#38bdf8)" aria-label="星海冰蓝"></button>
+                    <button type="button" class="swatch" data-color="#fb7299" style="--sw: #fb7299" title="樱花粉 (#fb7299)" aria-label="樱花粉"></button>
+                    <button type="button" class="swatch" data-color="#34d399" style="--sw: #34d399" title="翡翠青 (#34d399)" aria-label="翡翠青"></button>
+                    <button type="button" class="swatch" data-color="#a78bfa" style="--sw: #a78bfa" title="暮夜紫 (#a78bfa)" aria-label="暮夜紫"></button>
+                    <label class="swatch swatch-custom" title="自定义任意颜色">
+                      <input type="color" id="customColorInput" value="#f4c44e" aria-label="自定义主题色" />
+                      <span>+</span>
+                    </label>
+                  </div>
+                  <div class="style-toggle-row">
+                    <span>标题栏按钮风格</span>
+                    <div class="segmented segmented-xs">
+                      <button type="button" class="seg-btn is-active" data-win-style="win">Win</button>
+                      <button type="button" class="seg-btn" data-win-style="mac">Mac</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 快捷键全景面板 -->
+      <section class="section section-alt" id="shortcuts">
+        <div class="container">
+          <div class="section-head">
+            <span class="section-kicker">快捷键体系</span>
+            <h2 class="section-title">双手不离键鼠，节奏丝滑不断档</h2>
+            <p class="section-desc">
+              全局快捷键在系统底层注册，无论当前焦点在哪个游戏窗口中均可即时响应；窗口内快捷键则延续浏览器直觉，零学习成本。
+            </p>
+          </div>
+
+          <div class="shortcuts-grid">
+            <!-- 全局快捷键 -->
+            <div class="shortcut-panel reveal">
+              <div class="shortcut-panel-head">
+                <div>
+                  <span class="panel-tag is-primary">Global</span>
+                  <h3>全局快捷键（游戏内直接生效）</h3>
+                </div>
+                <span class="panel-sub">无需切屏</span>
+              </div>
+
+              <ul class="shortcut-list">
+                <li class="shortcut-item" data-trigger-demo="toggle-play">
+                  <div class="keycap-group"><kbd>Alt</kbd><span>+</span><kbd>1</kbd></div>
+                  <div class="shortcut-info">
+                    <strong>播放 / 暂停当前视频</strong>
+                    <span>遇到战斗或对话时一键停住攻略</span>
+                  </div>
+                </li>
+                <li class="shortcut-item" data-trigger-demo="toggle-mini">
+                  <div class="keycap-group"><kbd>Alt</kbd><span>+</span><kbd>2</kbd></div>
+                  <div class="shortcut-info">
+                    <strong>切换 / 退出置顶迷你小窗</strong>
+                    <span>480 × 300 贴边穿透与完整窗口秒切</span>
+                  </div>
+                </li>
+                <li class="shortcut-item" data-trigger-demo="toggle-webfull">
+                  <div class="keycap-group"><kbd>Alt</kbd><span>+</span><kbd>3</kbd></div>
+                  <div class="shortcut-info">
+                    <strong>切换当前视频网页全屏</strong>
+                    <span>隐藏网页侧栏与评论，画面铺满小窗</span>
+                  </div>
+                </li>
+                <li class="shortcut-item" data-trigger-demo="seek-back">
+                  <div class="keycap-group"><kbd>Alt</kbd><span>+</span><kbd>J</kbd></div>
+                  <div class="shortcut-info">
+                    <strong>当前视频后退 2 秒</strong>
+                    <span>没看清跳点或隐藏入口？立刻回看</span>
+                  </div>
+                </li>
+                <li class="shortcut-item" data-trigger-demo="seek-forward">
+                  <div class="keycap-group"><kbd>Alt</kbd><span>+</span><kbd>K</kbd></div>
+                  <div class="shortcut-info">
+                    <strong>当前视频前进 2 秒</strong>
+                    <span>跳过跑路空镜，紧跟 UP 主节奏</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- 窗口内快捷键 -->
+            <div class="shortcut-panel reveal">
+              <div class="shortcut-panel-head">
+                <div>
+                  <span class="panel-tag">Window</span>
+                  <h3>窗口内快捷键（高效浏览）</h3>
+                </div>
+                <span class="panel-sub">浏览器直觉</span>
+              </div>
+
+              <ul class="shortcut-list">
+                <li class="shortcut-item">
+                  <div class="keycap-group"><kbd>Ctrl</kbd><span>+</span><kbd>T</kbd></div>
+                  <div class="shortcut-info">
+                    <strong>新建标签页</strong>
+                    <span>快速打开本地导航页或新攻略</span>
+                  </div>
+                </li>
+                <li class="shortcut-item">
+                  <div class="keycap-group"><kbd>Ctrl</kbd><span>+</span><kbd>W</kbd></div>
+                  <div class="shortcut-info">
+                    <strong>关闭当前标签页</strong>
+                    <span>清理已看完的攻略分 P</span>
+                  </div>
+                </li>
+                <li class="shortcut-item">
+                  <div class="keycap-group"><kbd>Ctrl</kbd><span>+</span><kbd>L</kbd></div>
+                  <div class="shortcut-info">
+                    <strong>聚焦并全选地址栏</strong>
+                    <span>直接粘贴视频链接或输入关键词搜索</span>
+                  </div>
+                </li>
+                <li class="shortcut-item">
+                  <div class="keycap-group"><kbd>Ctrl</kbd><span>+</span><kbd>H</kbd></div>
+                  <div class="shortcut-info">
+                    <strong>隐藏窗口到系统托盘</strong>
+                    <span>瞬间清空屏幕，后台静默驻留</span>
+                  </div>
+                </li>
+                <li class="shortcut-item">
+                  <div class="keycap-group"><kbd>F5</kbd></div>
+                  <div class="shortcut-info">
+                    <strong>刷新当前标签页</strong>
+                    <span>重载攻略视频或互动地图页面</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 三步跟跑工作流 -->
+      <section class="section" id="workflow">
+        <div class="container">
+          <div class="section-head">
+            <span class="section-kicker">3 步上手</span>
+            <h2 class="section-title">十秒钟，进入丝滑的全收集跟跑状态</h2>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-card reveal">
+              <span class="step-num">01</span>
+              <h3>打开攻略并网页全屏</h3>
+              <p>在 Verina 首页点开哔哩哔哩或抖音找到目标攻略，按下 <kbd class="inline-kbd">Alt + 3</kbd> 让视频铺满整个窗口。</p>
+            </div>
+            <div class="step-card reveal">
+              <span class="step-num">02</span>
+              <h3>一键切入置顶穿透小窗</h3>
+              <p>按下 <kbd class="inline-kbd">Alt + 2</kbd>，窗口自动贴靠屏幕角落、置顶悬浮并开启鼠标穿透，点击游戏直接开跑。</p>
+            </div>
+            <div class="step-card reveal">
+              <span class="step-num">03</span>
+              <h3>游戏内随时暂停与回看</h3>
+              <p>边跑边用 <kbd class="inline-kbd">Alt + 1</kbd> 和 <kbd class="inline-kbd">Alt + J / K</kbd> 微调视频进度，多开标签时顺手一键释放后台内存。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 常见问题 FAQ -->
+      <section class="section section-alt" id="faq">
+        <div class="container faq-container">
+          <div class="section-head">
+            <span class="section-kicker">FAQ</span>
+            <h2 class="section-title">常见问题</h2>
+          </div>
+
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>游戏里看不到 Verina 置顶小窗怎么办？</summary>
+              <p>
+                请将游戏的显示模式设置为<strong>「无边框窗口」</strong>或<strong>「窗口化」</strong>。Windows 的「独占全屏」模式会接管显卡合成层，拦截桌面置顶悬浮窗；切换为无边框全屏后，画质与帧率几乎无损，Verina 即可稳定悬浮在游戏画面之上。
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>开启鼠标穿透后，怎么关闭或恢复完整窗口？</summary>
+              <p>
+                有两种便捷方式：一是在任意界面直接再次按下全局快捷键 <kbd class="inline-kbd">Alt + 2</kbd> 恢复完整窗口；二是将鼠标移动到迷你小窗的<strong>右上角关闭按钮区域</strong>，Verina 会自动仅对该按钮临时恢复点击交互，点击即可收起到系统托盘。
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>释放后台标签页实例会丢失我打开的攻略链接吗？</summary>
+              <p>
+                不会。释放实例仅销毁后台未激活标签的网页渲染进程，显著降低内存与 CPU 占用，标签本身和标题、网址会完整保留并持久化保存；下次点击该标签时会自动按原地址重新加载。
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Verina 是开源免费的吗？基于什么技术构建？</summary>
+              <p>
+                完全开源且免费使用。Verina 基于 Electron、Vue 3、TypeScript、Naive UI 与 Tailwind CSS 构建，构建流程透明，你可以通过 GitHub Releases 直接下载 Windows 安装包，也可以自行拉取源码打包构建。
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- 底部主下载 CTA -->
+      <section class="section cta-section">
+        <div class="container">
+          <div class="cta-box reveal">
+            <div class="cta-glow" aria-hidden="true"></div>
+            <div class="cta-logo" aria-hidden="true">
+              <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="512" height="512" rx="112" fill="#FFFFFF" />
+                <path d="M104 128 L188 128 L284 384 L208 384 Z" fill="#0A0A0C" />
+                <path d="M324 128 L408 128 L316 368 L276 260 Z" fill="#0A0A0C" />
+              </svg>
+            </div>
+            <h2>把切换窗口的时间，还给下一次探索</h2>
+            <p>免费下载 Verina Windows 桌面版，下一次全收集和开荒 Boss 战，轻松跟跑不切屏。</p>
+            <div class="cta-actions">
+              <a
+                href="https://github.com/foliageSea/Verina/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary btn-lg"
+              >
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>前往 Releases 下载 v1.0.0</span>
+              </a>
+              <a
+                href="https://github.com/foliageSea/Verina"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary btn-lg"
+              >
+                <span>查看开源源码</span>
+              </a>
+            </div>
+            <div class="tech-pills">
+              <span>Windows 10 / 11</span>
+              <span>Electron</span>
+              <span>Vue 3 + TypeScript</span>
+              <span>Naive UI + Tailwind CSS</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark brand-mark-sm" aria-hidden="true">
+            <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="512" height="512" rx="112" fill="#FFFFFF" />
+              <path d="M104 128 L188 128 L284 384 L208 384 Z" fill="#0A0A0C" />
+              <path d="M324 128 L408 128 L316 368 L276 260 Z" fill="#0A0A0C" />
+            </svg>
+          </span>
+          <span>Verina — 游戏攻略视频跟跑置顶小窗</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/foliageSea/Verina" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+          <a href="https://github.com/foliageSea/Verina/releases" target="_blank" rel="noopener noreferrer">版本发布</a>
+          <a href="https://github.com/foliageSea/Verina/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
