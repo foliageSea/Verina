@@ -121,8 +121,8 @@
 
     if (demoStatusText) {
       demoStatusText.textContent = isMini
-        ? `置顶迷你小窗（${state.dock === 'left' ? '左下角' : '右下角'}）· 鼠标穿透已激活`
-        : '完整应用窗口 · 悬停左缘呼出标签栏'
+        ? `迷你小窗（${state.dock === 'left' ? '左下角' : '右下角'}）· 穿透已开启`
+        : '完整窗口 · 悬停左侧呼出标签栏'
     }
 
     if (dockControlGroup) {
@@ -343,7 +343,7 @@
         event.clientY <= miniRect.bottom
 
       if (clickedOverMini) {
-        showOsd('鼠标穿透', '点击已直接穿透小窗，命中底层游戏画面')
+        showOsd('鼠标穿透', '点击已穿透小窗，命中底层游戏')
       }
     })
   }

@@ -6,7 +6,7 @@
     <title>Verina — 游戏攻略视频跟跑置顶小窗</title>
     <meta
       name="description"
-      content="Verina 是一款专为游戏攻略视频跟跑设计的轻量级 Windows 桌面置顶穿透小窗应用。全程无需切屏，支持鼠标穿透、全局快捷键控制播放与回退 2 秒、隐形悬停标签栏与后台内存释放。"
+      content="专为游戏攻略跟跑设计的 Windows 置顶穿透小窗，无需切屏，支持全局热键与后台内存释放。"
     />
     <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -83,7 +83,7 @@
         <div class="container hero-content">
           <div class="hero-badge">
             <span class="pulse-dot" aria-hidden="true"></span>
-            <span>Windows 轻量级桌面端 · 开源免费 · v1.0.0 现已发布</span>
+            <span>Windows 开源免费 · v1.0.0</span>
           </div>
 
           <h1 class="hero-title">
@@ -92,7 +92,7 @@
           </h1>
 
           <p class="hero-subtitle">
-            专为<strong>游戏攻略视频跟跑</strong>打造的桌面置顶穿透小窗。把 B 站、抖音攻略视频一键贴边置顶并开启鼠标穿透，激战与跑图时随时用全局快捷键暂停或回退 2 秒，让注意力始终留在游戏里。
+            攻略视频贴边置顶、鼠标穿透，游戏内热键随时暂停与回看 2 秒。
           </p>
 
           <div class="hero-actions">
@@ -107,30 +107,30 @@
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
-              <span>立即下载 Windows 版</span>
+              <span>下载 Windows 版</span>
             </a>
             <a href="#playground" class="btn btn-secondary btn-lg">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
-              <span>在线体验穿透小窗</span>
+              <span>在线体验</span>
             </a>
           </div>
 
           <div class="hero-meta">
             <span>
               <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-              480 × 300 置顶穿透小窗
+              置顶穿透小窗
             </span>
             <span class="meta-sep" aria-hidden="true">·</span>
             <span>
               <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
-              5 组游戏内全局热键
+              全局快捷键
             </span>
             <span class="meta-sep" aria-hidden="true">·</span>
             <span>
               <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
-              一键释放后台标签内存
+              后台内存释放
             </span>
           </div>
         </div>
@@ -141,9 +141,9 @@
             <div class="toolbar-left">
               <span class="toolbar-pill">
                 <span class="status-dot" id="demoStatusDot"></span>
-                <span id="demoStatusText">置顶迷你小窗 · 鼠标穿透已激活</span>
+                <span id="demoStatusText">迷你小窗 · 穿透已开启</span>
               </span>
-              <span class="toolbar-hint">在画面上移动或点击，亲测鼠标直接穿透小窗操作底层游戏</span>
+              <span class="toolbar-hint">移动或点击画面，测试鼠标穿透</span>
             </div>
             <div class="toolbar-controls">
               <div class="segmented" role="group" aria-label="切换窗口模式">
@@ -407,7 +407,7 @@
           <!-- 交互快捷键控制条（支持点击或直接按键盘体验） -->
           <div class="hotkey-deck" aria-label="全局快捷键交互控制台">
             <div class="hotkey-deck-label">
-              <span>点按下方热键（或直接按下键盘对应组合键）即时操控演示小窗：</span>
+              <span>点击按钮或按键盘热键操控小窗：</span>
             </div>
             <div class="hotkey-buttons">
               <button type="button" class="hotkey-btn" data-action="toggle-play">
@@ -440,9 +440,9 @@
         <div class="container">
           <div class="section-head">
             <span class="section-kicker">核心特性</span>
-            <h2 class="section-title">为游戏跟跑打磨的每一处克制细节</h2>
+            <h2 class="section-title">为攻略跟跑而生</h2>
             <p class="section-desc">
-              没有冗余插件与弹窗打扰，围绕「边玩边看攻略」的真实痛点做减法，把每一帧画面和每一兆内存都还给游戏。
+              去掉多余干扰，只留跟跑刚需。
             </p>
           </div>
 
@@ -453,9 +453,9 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="11" y="11" width="8" height="7" rx="1.2"/></svg>
               </div>
               <div class="card-badge">核心体验</div>
-              <h3>置顶迷你小窗，全程鼠标穿透</h3>
+              <h3>置顶小窗，鼠标穿透</h3>
               <p>
-                按下 <kbd class="inline-kbd">Alt + 2</kbd> 瞬间缩至 <code>480 × 300</code> 黄金比例并贴靠屏幕左下角或右下角，以 <code>screen-saver</code> 最高层级置顶悬浮。同时开启全区域鼠标事件穿透，移动视角、点技能或点击地图边界绝不误触小窗；仅在鼠标悬停右上角关闭区时临时恢复点击。
+                按 <kbd class="inline-kbd">Alt + 2</kbd> 贴靠屏幕角落并置顶，全程鼠标穿透不挡操作；悬停右上角即可关闭。
               </p>
               <div class="mini-spec-row">
                 <div class="mini-spec">
@@ -478,9 +478,9 @@
               <div class="card-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
               </div>
-              <h3>游戏内盲操，2 秒精准回看</h3>
+              <h3>全局热键，2 秒回看</h3>
               <p>
-                Boss 出招太快没看清？收集路线走岔了一步？无需 <kbd class="inline-kbd">Alt + Tab</kbd> 切出游戏，左手顺手按下 <kbd class="inline-kbd">Alt + 1</kbd> 暂停，或 <kbd class="inline-kbd">Alt + J</kbd> / <kbd class="inline-kbd">Alt + K</kbd> 精准回退与快进 2 秒。
+                无需切屏，<kbd class="inline-kbd">Alt + 1</kbd> 暂停，<kbd class="inline-kbd">Alt + J</kbd> / <kbd class="inline-kbd">Alt + K</kbd> 精准回退或快进 2 秒。
               </p>
             </article>
 
@@ -489,9 +489,9 @@
               <div class="card-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
               </div>
-              <h3>隐形标签栏 &amp; 后台内存释放</h3>
+              <h3>隐形标签栏 &amp; 内存释放</h3>
               <p>
-                标签栏默认收纳在左侧边缘的细微指示条后，悬停即滑出，支持拖拽排序、中键关闭与会话持久化。一键释放后台标签页实例，保留网址记录的同时大幅压低内存占用。
+                左侧悬停滑出标签栏，支持拖拽与会话记忆；一键释放后台实例，大幅降低内存占用。
               </p>
             </article>
 
@@ -500,9 +500,9 @@
               <div class="card-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
               </div>
-              <h3>本地导航页，直达攻略站</h3>
+              <h3>内置导航，直达攻略站</h3>
               <p>
-                启动即达清爽本地导航页，内置<strong>哔哩哔哩</strong>与<strong>抖音</strong>快捷入口，点击即看、中键新标签打开；地址栏支持直接输入网址或关键词直达搜索。
+                内置<strong>哔哩哔哩</strong>与<strong>抖音</strong>快捷入口，地址栏支持输入网址或直接搜索。
               </p>
             </article>
 
@@ -511,9 +511,9 @@
               <div class="card-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
               </div>
-              <h3>一键截图直达剪贴板</h3>
+              <h3>一键截图到剪贴板</h3>
               <p>
-                看到好用的装备配装、解谜机关顺序或宝箱路线图，点击工具栏相机按钮，立即将当前标签页高清画面复制到系统剪贴板，随时贴给开黑队友。
+                点击相机按钮，即刻复制当前页面高清截图，方便保存路线或分享队友。
               </p>
             </article>
 
@@ -524,9 +524,9 @@
                   <div class="card-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
                   </div>
-                  <h3>个性化主题色与系统托盘驻留</h3>
+                  <h3>主题色定制 &amp; 托盘驻留</h3>
                   <p>
-                    自由定制全局强调色、小窗停靠位置以及 Mac / Win 标题栏按钮风格。关闭窗口自动收起至系统托盘静默待命，随时双击托盘图标或快捷键唤回。试试点击右侧色板，实时预览 Verina 主题色系统：
+                    自定义强调色、停靠角与 Win / Mac 按钮风格；关闭自动缩入托盘，点击右侧色板实时预览。
                   </p>
                 </div>
 
@@ -565,9 +565,9 @@
         <div class="container">
           <div class="section-head">
             <span class="section-kicker">快捷键体系</span>
-            <h2 class="section-title">双手不离键鼠，节奏丝滑不断档</h2>
+            <h2 class="section-title">双手不离键鼠，随时控节奏</h2>
             <p class="section-desc">
-              全局快捷键在系统底层注册，无论当前焦点在哪个游戏窗口中均可即时响应；窗口内快捷键则延续浏览器直觉，零学习成本。
+              全局热键游戏内直接生效，窗口快捷键沿用浏览器习惯。
             </p>
           </div>
 
@@ -577,45 +577,45 @@
               <div class="shortcut-panel-head">
                 <div>
                   <span class="panel-tag is-primary">Global</span>
-                  <h3>全局快捷键（游戏内直接生效）</h3>
+                  <h3>全局快捷键</h3>
                 </div>
-                <span class="panel-sub">无需切屏</span>
+                <span class="panel-sub">游戏内生效</span>
               </div>
 
               <ul class="shortcut-list">
                 <li class="shortcut-item" data-trigger-demo="toggle-play">
                   <div class="keycap-group"><kbd>Alt</kbd><span>+</span><kbd>1</kbd></div>
                   <div class="shortcut-info">
-                    <strong>播放 / 暂停当前视频</strong>
-                    <span>遇到战斗或对话时一键停住攻略</span>
+                    <strong>播放 / 暂停</strong>
+                    <span>随时停住攻略画面</span>
                   </div>
                 </li>
                 <li class="shortcut-item" data-trigger-demo="toggle-mini">
                   <div class="keycap-group"><kbd>Alt</kbd><span>+</span><kbd>2</kbd></div>
                   <div class="shortcut-info">
-                    <strong>切换 / 退出置顶迷你小窗</strong>
-                    <span>480 × 300 贴边穿透与完整窗口秒切</span>
+                    <strong>切换迷你小窗</strong>
+                    <span>贴边穿透与完整窗口切换</span>
                   </div>
                 </li>
                 <li class="shortcut-item" data-trigger-demo="toggle-webfull">
                   <div class="keycap-group"><kbd>Alt</kbd><span>+</span><kbd>3</kbd></div>
                   <div class="shortcut-info">
-                    <strong>切换当前视频网页全屏</strong>
-                    <span>隐藏网页侧栏与评论，画面铺满小窗</span>
+                    <strong>网页全屏</strong>
+                    <span>视频铺满整个小窗</span>
                   </div>
                 </li>
                 <li class="shortcut-item" data-trigger-demo="seek-back">
                   <div class="keycap-group"><kbd>Alt</kbd><span>+</span><kbd>J</kbd></div>
                   <div class="shortcut-info">
-                    <strong>当前视频后退 2 秒</strong>
-                    <span>没看清跳点或隐藏入口？立刻回看</span>
+                    <strong>后退 2 秒</strong>
+                    <span>快速回看关键路线</span>
                   </div>
                 </li>
                 <li class="shortcut-item" data-trigger-demo="seek-forward">
                   <div class="keycap-group"><kbd>Alt</kbd><span>+</span><kbd>K</kbd></div>
                   <div class="shortcut-info">
-                    <strong>当前视频前进 2 秒</strong>
-                    <span>跳过跑路空镜，紧跟 UP 主节奏</span>
+                    <strong>前进 2 秒</strong>
+                    <span>跳过跑图空镜</span>
                   </div>
                 </li>
               </ul>
@@ -626,7 +626,7 @@
               <div class="shortcut-panel-head">
                 <div>
                   <span class="panel-tag">Window</span>
-                  <h3>窗口内快捷键（高效浏览）</h3>
+                  <h3>窗口快捷键</h3>
                 </div>
                 <span class="panel-sub">浏览器直觉</span>
               </div>
@@ -636,35 +636,35 @@
                   <div class="keycap-group"><kbd>Ctrl</kbd><span>+</span><kbd>T</kbd></div>
                   <div class="shortcut-info">
                     <strong>新建标签页</strong>
-                    <span>快速打开本地导航页或新攻略</span>
+                    <span>打开本地导航页</span>
                   </div>
                 </li>
                 <li class="shortcut-item">
                   <div class="keycap-group"><kbd>Ctrl</kbd><span>+</span><kbd>W</kbd></div>
                   <div class="shortcut-info">
-                    <strong>关闭当前标签页</strong>
-                    <span>清理已看完的攻略分 P</span>
+                    <strong>关闭标签页</strong>
+                    <span>清理已看完的分 P</span>
                   </div>
                 </li>
                 <li class="shortcut-item">
                   <div class="keycap-group"><kbd>Ctrl</kbd><span>+</span><kbd>L</kbd></div>
                   <div class="shortcut-info">
-                    <strong>聚焦并全选地址栏</strong>
-                    <span>直接粘贴视频链接或输入关键词搜索</span>
+                    <strong>聚焦地址栏</strong>
+                    <span>粘贴链接或关键词搜索</span>
                   </div>
                 </li>
                 <li class="shortcut-item">
                   <div class="keycap-group"><kbd>Ctrl</kbd><span>+</span><kbd>H</kbd></div>
                   <div class="shortcut-info">
-                    <strong>隐藏窗口到系统托盘</strong>
-                    <span>瞬间清空屏幕，后台静默驻留</span>
+                    <strong>隐藏到托盘</strong>
+                    <span>收起窗口后台驻留</span>
                   </div>
                 </li>
                 <li class="shortcut-item">
                   <div class="keycap-group"><kbd>F5</kbd></div>
                   <div class="shortcut-info">
-                    <strong>刷新当前标签页</strong>
-                    <span>重载攻略视频或互动地图页面</span>
+                    <strong>刷新当前页</strong>
+                    <span>重载视频或互动地图</span>
                   </div>
                 </li>
               </ul>
@@ -678,24 +678,24 @@
         <div class="container">
           <div class="section-head">
             <span class="section-kicker">3 步上手</span>
-            <h2 class="section-title">十秒钟，进入丝滑的全收集跟跑状态</h2>
+            <h2 class="section-title">三步开启跟跑</h2>
           </div>
 
           <div class="steps-grid">
             <div class="step-card reveal">
               <span class="step-num">01</span>
-              <h3>打开攻略并网页全屏</h3>
-              <p>在 Verina 首页点开哔哩哔哩或抖音找到目标攻略，按下 <kbd class="inline-kbd">Alt + 3</kbd> 让视频铺满整个窗口。</p>
+              <h3>打开攻略，网页全屏</h3>
+              <p>点开 B 站或抖音攻略，按 <kbd class="inline-kbd">Alt + 3</kbd> 铺满画面。</p>
             </div>
             <div class="step-card reveal">
               <span class="step-num">02</span>
-              <h3>一键切入置顶穿透小窗</h3>
-              <p>按下 <kbd class="inline-kbd">Alt + 2</kbd>，窗口自动贴靠屏幕角落、置顶悬浮并开启鼠标穿透，点击游戏直接开跑。</p>
+              <h3>贴边置顶，开启穿透</h3>
+              <p>按 <kbd class="inline-kbd">Alt + 2</kbd> 缩至角落置顶穿透，直接回到游戏。</p>
             </div>
             <div class="step-card reveal">
               <span class="step-num">03</span>
-              <h3>游戏内随时暂停与回看</h3>
-              <p>边跑边用 <kbd class="inline-kbd">Alt + 1</kbd> 和 <kbd class="inline-kbd">Alt + J / K</kbd> 微调视频进度，多开标签时顺手一键释放后台内存。</p>
+              <h3>游戏内随时控进度</h3>
+              <p>用 <kbd class="inline-kbd">Alt + 1</kbd> 与 <kbd class="inline-kbd">Alt + J / K</kbd> 随时暂停、回看 2 秒。</p>
             </div>
           </div>
         </div>
@@ -711,27 +711,27 @@
 
           <div class="faq-list">
             <details class="faq-item" open>
-              <summary>游戏里看不到 Verina 置顶小窗怎么办？</summary>
+              <summary>游戏里看不到置顶小窗怎么办？</summary>
               <p>
-                请将游戏的显示模式设置为<strong>「无边框窗口」</strong>或<strong>「窗口化」</strong>。Windows 的「独占全屏」模式会接管显卡合成层，拦截桌面置顶悬浮窗；切换为无边框全屏后，画质与帧率几乎无损，Verina 即可稳定悬浮在游戏画面之上。
+                将游戏显示模式设为<strong>「无边框窗口」</strong>或<strong>「窗口化」</strong>即可。Windows 独占全屏会拦截桌面悬浮窗。
               </p>
             </details>
             <details class="faq-item">
-              <summary>开启鼠标穿透后，怎么关闭或恢复完整窗口？</summary>
+              <summary>鼠标穿透后怎么恢复完整窗口？</summary>
               <p>
-                有两种便捷方式：一是在任意界面直接再次按下全局快捷键 <kbd class="inline-kbd">Alt + 2</kbd> 恢复完整窗口；二是将鼠标移动到迷你小窗的<strong>右上角关闭按钮区域</strong>，Verina 会自动仅对该按钮临时恢复点击交互，点击即可收起到系统托盘。
+                再按一次 <kbd class="inline-kbd">Alt + 2</kbd> 即可恢复；或悬停小窗<strong>右上角关闭按钮</strong>，点击收起至托盘。
               </p>
             </details>
             <details class="faq-item">
-              <summary>释放后台标签页实例会丢失我打开的攻略链接吗？</summary>
+              <summary>释放后台内存会丢失标签页吗？</summary>
               <p>
-                不会。释放实例仅销毁后台未激活标签的网页渲染进程，显著降低内存与 CPU 占用，标签本身和标题、网址会完整保留并持久化保存；下次点击该标签时会自动按原地址重新加载。
+                不会。仅销毁后台网页进程以省内存，标签标题与网址均会保留，点击即可重新加载。
               </p>
             </details>
             <details class="faq-item">
-              <summary>Verina 是开源免费的吗？基于什么技术构建？</summary>
+              <summary>Verina 开源免费吗？</summary>
               <p>
-                完全开源且免费使用。Verina 基于 Electron、Vue 3、TypeScript、Naive UI 与 Tailwind CSS 构建，构建流程透明，你可以通过 GitHub Releases 直接下载 Windows 安装包，也可以自行拉取源码打包构建。
+                完全开源免费，基于 Electron、Vue 3、TypeScript 构建，可在 GitHub Releases 下载安装包或自行编译。
               </p>
             </details>
           </div>
@@ -750,8 +750,8 @@
                 <path d="M324 128 L408 128 L316 368 L276 260 Z" fill="#0A0A0C" />
               </svg>
             </div>
-            <h2>把切换窗口的时间，还给下一次探索</h2>
-            <p>免费下载 Verina Windows 桌面版，下一次全收集和开荒 Boss 战，轻松跟跑不切屏。</p>
+            <h2>把切屏的时间，还给游戏</h2>
+            <p>免费下载 Windows 桌面版，轻松跟跑全收集。</p>
             <div class="cta-actions">
               <a
                 href="https://github.com/foliageSea/Verina/releases"
