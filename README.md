@@ -9,12 +9,8 @@
   </p>
 
   <p>
-    <a href="https://github.com/foliageSea/Verina/releases">
-      <img src="https://img.shields.io/github/v/release/foliageSea/Verina?style=flat-square&color=f4c44e&labelColor=0f172a" alt="Latest Release" />
-    </a>
-    <a href="https://github.com/foliageSea/Verina/actions/workflows/release.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/foliageSea/Verina/release.yml?style=flat-square&label=Release&labelColor=0f172a" alt="Release Build" />
-    </a>
+    <a href="https://github.com/foliageSea/Verina/releases"><img src="https://img.shields.io/github/v/release/foliageSea/Verina?style=flat-square&color=f4c44e&labelColor=0f172a" alt="Latest Release" /></a>
+    <a href="https://github.com/foliageSea/Verina/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/foliageSea/Verina/release.yml?style=flat-square&label=Release&labelColor=0f172a" alt="Release Build" /></a>
     <img src="https://img.shields.io/badge/Platform-Windows-f4c44e?style=flat-square&labelColor=0f172a" alt="Platform" />
     <img src="https://img.shields.io/badge/Electron-Vue%203%20%2B%20TS-47848f?style=flat-square&labelColor=0f172a" alt="Electron + Vue 3 + TypeScript" />
   </p>
