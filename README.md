@@ -1,6 +1,24 @@
-# Verina
+<div align="center">
+  <img src="./resources/icon.png" alt="Verina Logo" width="96" height="96" />
 
-一款专为**游戏攻略视频跟跑**设计的轻量级桌面置顶小窗应用。打游戏跑全收集、看 Boss 攻略时，全程无需切屏，小窗置顶且支持鼠标穿透，随时用全局快捷键暂停或回退 2 秒。
+  <h1>Verina</h1>
+
+  <p>
+    一款专为<strong>游戏攻略视频跟跑</strong>设计的轻量级桌面置顶小窗应用。<br />
+    打游戏跑全收集、看 Boss 攻略时，全程无需切屏，小窗置顶且支持鼠标穿透，随时用全局快捷键暂停或回退 2 秒。
+  </p>
+
+  <p>
+    <a href="https://github.com/foliageSea/Verina/releases">
+      <img src="https://img.shields.io/github/v/release/foliageSea/Verina?style=flat-square&color=f4c44e&labelColor=0f172a" alt="Latest Release" />
+    </a>
+    <a href="https://github.com/foliageSea/Verina/actions/workflows/release.yml">
+      <img src="https://img.shields.io/github/actions/workflow/status/foliageSea/Verina/release.yml?style=flat-square&label=Release&labelColor=0f172a" alt="Release Build" />
+    </a>
+    <img src="https://img.shields.io/badge/Platform-Windows-f4c44e?style=flat-square&labelColor=0f172a" alt="Platform" />
+    <img src="https://img.shields.io/badge/Electron-Vue%203%20%2B%20TS-47848f?style=flat-square&labelColor=0f172a" alt="Electron + Vue 3 + TypeScript" />
+  </p>
+</div>
 
 ## 核心特性
 
@@ -65,10 +83,4 @@ pnpm lint
 ```bash
 # Windows
 pnpm build:win
-
-# macOS
-pnpm build:mac
-
-# Linux
-pnpm build:linux
 ```
