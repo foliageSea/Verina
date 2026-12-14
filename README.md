@@ -84,3 +84,10 @@ pnpm lint
 # Windows
 pnpm build:win
 ```
+
+### 发布版本
+
+```bash
+# 同步更新 package.json 版本号、打标签并创建 GitHub Release（自动触发 Windows 构建上传）
+pnpm release v1.0.0
+```
