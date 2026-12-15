@@ -157,6 +157,25 @@ webview {
   transform: scale(0.96);
 }
 
+.mini-mode-resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  opacity: 0.7;
+  background: linear-gradient(
+      135deg,
+      transparent 45%,
+      rgba(226, 232, 240, 0.7) 46%,
+      rgba(226, 232, 240, 0.7) 54%,
+      transparent 55%
+    )
+    5px 5px / 8px 8px no-repeat;
+}
+
 @layer components {
   .window-traffic-button {
     @apply h-3 w-3 rounded-full border border-black/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition hover:brightness-110 active:brightness-90;

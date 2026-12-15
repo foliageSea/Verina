@@ -6,12 +6,15 @@ export interface VerinaAPI {
   closeWindow: () => Promise<void>
   setMiniModeControlsInteractive: (interactive: boolean) => Promise<void>
   setMiniModePosition: (position: 'left' | 'right') => Promise<void>
+  setMiniModeSize: (width: number, height: number) => Promise<void>
+  setMiniModeClickThrough: (enabled: boolean) => Promise<void>
   showWindow: () => Promise<void>
   toggleMiniMode: () => Promise<void>
   getDefaultHome: () => Promise<string>
   captureWebviewToClipboard: (webContentsId: number) => Promise<boolean>
   onWindowMaximizedChange: (callback: (maximized: boolean) => void) => () => void
   onMiniModeChange: (callback: (enabled: boolean) => void) => () => void
+  onMiniModeSizeChange: (callback: (width: number, height: number) => void) => () => void
   onToggleActiveVideo: (callback: () => void) => () => void
   onFullscreenActiveVideo: (callback: () => void) => () => void
   onSeekActiveVideo: (callback: (seconds: number) => void) => () => void

@@ -9,6 +9,10 @@ const api = {
     ipcRenderer.invoke('window:set-mini-controls-interactive', interactive),
   setMiniModePosition: (position: 'left' | 'right'): Promise<void> =>
     ipcRenderer.invoke('window:set-mini-position', position),
+  setMiniModeSize: (width: number, height: number): Promise<void> =>
+    ipcRenderer.invoke('window:set-mini-size', width, height),
+  setMiniModeClickThrough: (enabled: boolean): Promise<void> =>
+    ipcRenderer.invoke('window:set-mini-click-through', enabled),
   showWindow: (): Promise<void> => ipcRenderer.invoke('window:show'),
   toggleMiniMode: (): Promise<void> => ipcRenderer.invoke('window:toggle-mini-mode'),
   getDefaultHome: (): Promise<string> => ipcRenderer.invoke('app:get-default-home'),
@@ -25,6 +29,12 @@ const api = {
       callback(enabled)
     ipcRenderer.on('window:mini-mode-changed', listener)
     return () => ipcRenderer.removeListener('window:mini-mode-changed', listener)
+  },
+  onMiniModeSizeChange: (callback: (width: number, height: number) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, width: number, height: number): void =>
+      callback(width, height)
+    ipcRenderer.on('window:mini-size-changed', listener)
+    return () => ipcRenderer.removeListener('window:mini-size-changed', listener)
   },
   onToggleActiveVideo: (callback: () => void): (() => void) => {
     const listener = (): void => callback()

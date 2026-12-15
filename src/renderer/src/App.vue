@@ -27,6 +27,7 @@ import {
   NRadioGroup,
   NScrollbar,
   NSpace,
+  NSwitch,
   type GlobalThemeOverrides,
   type InputInst
 } from 'naive-ui'
@@ -70,8 +71,11 @@ const HOME_TITLE = '导航页'
 const STORAGE_KEY = 'verina.tabs'
 const THEME_COLOR_KEY = 'verina.themeColor'
 const MINI_POSITION_KEY = 'verina.miniPosition'
+const MINI_SIZE_KEY = 'verina.miniSize'
+const MINI_CLICK_THROUGH_KEY = 'verina.miniClickThrough'
 const WINDOW_CONTROL_STYLE_KEY = 'verina.windowControlStyle'
 const DEFAULT_THEME_COLOR = '#f4c44e'
+const DEFAULT_MINI_SIZE = { width: 380, height: 300 }
 
 const tabs = reactive<BrowserTab[]>([])
 const loadedTabIds = reactive<string[]>([])
@@ -80,6 +84,8 @@ const addressValue = ref('')
 const defaultHome = ref(HOME_URL)
 const themeColor = ref(DEFAULT_THEME_COLOR)
 const miniModePosition = ref<MiniModePosition>('left')
+const miniModeSize = reactive({ ...DEFAULT_MINI_SIZE })
+const miniModeClickThrough = ref(true)
 const windowControlStyle = ref<WindowControlStyle>('win')
 const isMaximized = ref(false)
 const isMiniMode = ref(false)
@@ -94,6 +100,7 @@ const webviews = new Map<string, WebviewElement>()
 const cleanupCallbacks: Array<() => void> = []
 let miniControlsInteractive = false
 let screenshotCopiedTimer: number | null = null
+let miniResizeStart: { x: number; y: number; width: number; height: number } | null = null
 
 const activeTab = computed(() => tabs.find((tab) => tab.id === activeTabId.value) ?? tabs[0])
 const isActiveTabHome = computed(() => isHomeUrl(activeTab.value?.url))
@@ -215,6 +222,47 @@ function applyMiniModePosition(value: string | number): void {
 
 function loadMiniModePosition(): void {
   applyMiniModePosition(localStorage.getItem(MINI_POSITION_KEY) || 'left')
+}
+
+function applyMiniModeSize(width: number, height: number, persist = true): void {
+  miniModeSize.width = Math.max(280, Math.round(width))
+  miniModeSize.height = Math.max(180, Math.round(height))
+  if (persist && isMiniMode.value) {
+    localStorage.setItem(MINI_SIZE_KEY, JSON.stringify(miniModeSize))
+  }
+  window.api.setMiniModeSize(miniModeSize.width, miniModeSize.height)
+}
+
+function loadMiniModeSize(): void {
+  try {
+    const saved = JSON.parse(localStorage.getItem(MINI_SIZE_KEY) || '') as {
+      width?: unknown
+      height?: unknown
+    }
+    if (typeof saved.width === 'number' && typeof saved.height === 'number') {
+      applyMiniModeSize(saved.width, saved.height, false)
+      return
+    }
+  } catch {
+    // Ignore invalid settings and use the default size.
+  }
+  applyMiniModeSize(DEFAULT_MINI_SIZE.width, DEFAULT_MINI_SIZE.height, false)
+}
+
+function syncMiniModeSize(width: number, height: number): void {
+  miniModeSize.width = Math.max(280, Math.round(width))
+  miniModeSize.height = Math.max(180, Math.round(height))
+  localStorage.setItem(MINI_SIZE_KEY, JSON.stringify(miniModeSize))
+}
+
+function applyMiniModeClickThrough(value: boolean | string): void {
+  miniModeClickThrough.value = value === true || value === 'true'
+  localStorage.setItem(MINI_CLICK_THROUGH_KEY, String(miniModeClickThrough.value))
+  window.api.setMiniModeClickThrough(miniModeClickThrough.value)
+}
+
+function loadMiniModeClickThrough(): void {
+  applyMiniModeClickThrough(localStorage.getItem(MINI_CLICK_THROUGH_KEY) !== 'false')
 }
 
 function applyWindowControlStyle(value: string | number): void {
@@ -673,6 +721,8 @@ function setMiniControlsInteractive(interactive: boolean): void {
 }
 
 function updateMiniControlsInteractivity(event: MouseEvent): void {
+  if (miniResizeStart) return
+
   if (!isMiniMode.value || !miniCloseButton.value) {
     setMiniControlsInteractive(false)
     return
@@ -690,6 +740,40 @@ function updateMiniControlsInteractivity(event: MouseEvent): void {
 
 function disableMiniControlsInteractivity(): void {
   setMiniControlsInteractive(false)
+}
+
+function startMiniResize(event: MouseEvent): void {
+  if (!isMiniMode.value || miniModeClickThrough.value) return
+  event.preventDefault()
+  miniResizeStart = {
+    x: event.clientX,
+    y: event.clientY,
+    width: miniModeSize.width,
+    height: miniModeSize.height
+  }
+  window.addEventListener('mousemove', resizeMiniWindow)
+  window.addEventListener('mouseup', stopMiniResize)
+}
+
+function resizeMiniWindow(event: MouseEvent): void {
+  if (!miniResizeStart) return
+  const widthDelta =
+    miniModePosition.value === 'right'
+      ? miniResizeStart.x - event.clientX
+      : event.clientX - miniResizeStart.x
+  applyMiniModeSize(
+    miniResizeStart.width + widthDelta,
+    miniResizeStart.height + event.clientY - miniResizeStart.y
+  )
+}
+
+function stopMiniResize(): void {
+  if (miniResizeStart && isMiniMode.value) {
+    localStorage.setItem(MINI_SIZE_KEY, JSON.stringify(miniModeSize))
+  }
+  miniResizeStart = null
+  window.removeEventListener('mousemove', resizeMiniWindow)
+  window.removeEventListener('mouseup', stopMiniResize)
 }
 
 function toggleActiveVideo(): void {
@@ -790,6 +874,8 @@ watch(activeTabId, () => {
 onMounted(async () => {
   loadThemeColor()
   loadMiniModePosition()
+  loadMiniModeSize()
+  loadMiniModeClickThrough()
   loadWindowControlStyle()
   defaultHome.value = await window.api.getDefaultHome()
   if (!loadPersistedTabs()) openTab(defaultHome.value)
@@ -804,6 +890,7 @@ onMounted(async () => {
       if (value) miniControlsInteractive = false
       else disableMiniControlsInteractivity()
     }),
+    window.api.onMiniModeSizeChange(syncMiniModeSize),
     window.api.onToggleActiveVideo(toggleActiveVideo),
     window.api.onFullscreenActiveVideo(fullscreenActiveVideo),
     window.api.onSeekActiveVideo(seekActiveVideo),
@@ -819,6 +906,7 @@ onMounted(async () => {
   cleanupCallbacks.push(() => {
     window.removeEventListener('mousemove', updateMiniControlsInteractivity)
     window.removeEventListener('mouseleave', disableMiniControlsInteractivity)
+    stopMiniResize()
     if (screenshotCopiedTimer) window.clearTimeout(screenshotCopiedTimer)
     disableMiniControlsInteractivity()
   })
@@ -993,6 +1081,11 @@ onUnmounted(() => {
           </div>
 
           <div class="settings-row">
+            <div class="settings-title">小窗穿透</div>
+            <n-switch :value="miniModeClickThrough" @update:value="applyMiniModeClickThrough" />
+          </div>
+
+          <div class="settings-row">
             <div class="settings-title">标题栏按钮</div>
             <n-radio-group
               v-model:value="windowControlStyle"
@@ -1017,6 +1110,13 @@ onUnmounted(() => {
         >
           <X class="h-3.5 w-3.5" />
         </button>
+
+        <div
+          v-if="isMiniMode && !miniModeClickThrough"
+          class="mini-mode-resize-handle no-drag"
+          title="调整小窗大小"
+          @mousedown="startMiniResize"
+        />
 
         <aside
           v-if="!isMiniMode"

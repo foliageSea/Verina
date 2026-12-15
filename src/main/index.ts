@@ -17,8 +17,12 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 
 const DEFAULT_HOME = 'verina://home'
-const MINI_WIDTH = 480
+const MINI_WIDTH = 380
 const MINI_HEIGHT = 300
+const MINI_MIN_WIDTH = 280
+const MINI_MIN_HEIGHT = 180
+const MAIN_MIN_WIDTH = 780
+const MAIN_MIN_HEIGHT = 460
 
 type MiniModePosition = 'left' | 'right'
 
@@ -27,6 +31,8 @@ let tray: Tray | null = null
 let isQuitting = false
 let isMiniMode = false
 let miniModePosition: MiniModePosition = 'left'
+let miniModeClickThrough = true
+let miniModeSize = { width: MINI_WIDTH, height: MINI_HEIGHT }
 let previousWindowState: {
   bounds: Electron.Rectangle
   maximized: boolean
@@ -140,11 +146,25 @@ function getMiniModeBounds(): Electron.Rectangle | null {
   const { x, y, width, height } = display.workArea
 
   return {
-    x: miniModePosition === 'right' ? x + width - MINI_WIDTH : x,
-    y: y + height - MINI_HEIGHT,
-    width: MINI_WIDTH,
-    height: MINI_HEIGHT
+    x: miniModePosition === 'right' ? x + width - miniModeSize.width : x,
+    y: y + height - miniModeSize.height,
+    width: miniModeSize.width,
+    height: miniModeSize.height
   }
+}
+
+function setMiniModeSize(width: unknown, height: unknown): void {
+  if (typeof width !== 'number' || typeof height !== 'number') return
+
+  miniModeSize = {
+    width: Math.max(MINI_MIN_WIDTH, Math.round(width)),
+    height: Math.max(MINI_MIN_HEIGHT, Math.round(height))
+  }
+
+  if (!isMiniMode || !mainWindow || mainWindow.isDestroyed()) return
+
+  const bounds = getMiniModeBounds()
+  if (bounds) mainWindow.setBounds(bounds)
 }
 
 function setMiniModePosition(position: unknown): void {
@@ -167,16 +187,20 @@ function toggleMiniMode(): void {
 
     if (previousWindowState.maximized) mainWindow.unmaximize()
 
-    mainWindow.setResizable(false)
+    mainWindow.setMinimumSize(MINI_MIN_WIDTH, MINI_MIN_HEIGHT)
+    mainWindow.setResizable(true)
     mainWindow.setAlwaysOnTop(true, 'screen-saver')
+    isMiniMode = true
     const bounds = getMiniModeBounds()
     if (bounds) mainWindow.setBounds(bounds)
-    mainWindow.setIgnoreMouseEvents(true, { forward: true })
+    if (miniModeClickThrough) mainWindow.setIgnoreMouseEvents(true, { forward: true })
+    else mainWindow.setIgnoreMouseEvents(false)
     mainWindow.show()
-    isMiniMode = true
   } else {
+    isMiniMode = false
     mainWindow.setIgnoreMouseEvents(false)
     mainWindow.setAlwaysOnTop(false)
+    mainWindow.setMinimumSize(MAIN_MIN_WIDTH, MAIN_MIN_HEIGHT)
     mainWindow.setResizable(true)
 
     if (previousWindowState) {
@@ -186,7 +210,6 @@ function toggleMiniMode(): void {
 
     mainWindow.show()
     mainWindow.focus()
-    isMiniMode = false
   }
 
   sendToRenderer('window:mini-mode-changed', isMiniMode)
@@ -194,9 +217,18 @@ function toggleMiniMode(): void {
 
 function setMiniModeControlsInteractive(interactive: boolean): void {
   if (!mainWindow || mainWindow.isDestroyed() || !isMiniMode) return
+  if (!miniModeClickThrough) return
 
   if (interactive) mainWindow.setIgnoreMouseEvents(false)
   else mainWindow.setIgnoreMouseEvents(true, { forward: true })
+}
+
+function setMiniModeClickThrough(enabled: boolean): void {
+  miniModeClickThrough = enabled
+  if (!isMiniMode || !mainWindow || mainWindow.isDestroyed()) return
+
+  if (enabled) mainWindow.setIgnoreMouseEvents(true, { forward: true })
+  else mainWindow.setIgnoreMouseEvents(false)
 }
 
 function updateMaximizedState(): void {
@@ -332,8 +364,8 @@ function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1100,
     height: 720,
-    minWidth: 780,
-    minHeight: 460,
+    minWidth: MAIN_MIN_WIDTH,
+    minHeight: MAIN_MIN_HEIGHT,
     show: false,
     frame: false,
     title: 'Verina',
@@ -353,6 +385,12 @@ function createWindow(): void {
 
   mainWindow.on('maximize', updateMaximizedState)
   mainWindow.on('unmaximize', updateMaximizedState)
+  mainWindow.on('resize', () => {
+    if (!isMiniMode || !mainWindow || mainWindow.isDestroyed()) return
+    const { width, height } = mainWindow.getBounds()
+    miniModeSize = { width, height }
+    sendToRenderer('window:mini-size-changed', width, height)
+  })
   mainWindow.on('close', (event) => {
     if (isQuitting) return
     event.preventDefault()
@@ -401,6 +439,12 @@ if (!gotSingleInstanceLock) {
     })
     ipcMain.handle('window:set-mini-position', (_event, position: unknown) => {
       setMiniModePosition(position)
+    })
+    ipcMain.handle('window:set-mini-size', (_event, width: unknown, height: unknown) => {
+      setMiniModeSize(width, height)
+    })
+    ipcMain.handle('window:set-mini-click-through', (_event, enabled: unknown) => {
+      setMiniModeClickThrough(enabled === true)
     })
     ipcMain.handle('window:show', () => showMainWindow())
     ipcMain.handle('window:toggle-mini-mode', () => toggleMiniMode())
