@@ -15,7 +15,14 @@ import {
   Square,
   X
 } from 'lucide-vue-next'
+import GlobalShortcutSettings from './components/GlobalShortcutSettings.vue'
 import HomePage from './components/HomePage.vue'
+import {
+  DEFAULT_GLOBAL_SHORTCUTS,
+  normalizeGlobalShortcuts,
+  type GlobalShortcutAction,
+  type GlobalShortcutMap
+} from '../../shared/shortcuts'
 import {
   darkTheme,
   NButton,
@@ -28,6 +35,8 @@ import {
   NScrollbar,
   NSpace,
   NSwitch,
+  NTabPane,
+  NTabs,
   type GlobalThemeOverrides,
   type InputInst
 } from 'naive-ui'
@@ -74,6 +83,7 @@ const MINI_POSITION_KEY = 'verina.miniPosition'
 const MINI_SIZE_KEY = 'verina.miniSize'
 const MINI_CLICK_THROUGH_KEY = 'verina.miniClickThrough'
 const WINDOW_CONTROL_STYLE_KEY = 'verina.windowControlStyle'
+const GLOBAL_SHORTCUTS_KEY = 'verina.globalShortcuts'
 const DEFAULT_THEME_COLOR = '#f4c44e'
 const DEFAULT_MINI_SIZE = { width: 380, height: 300 }
 
@@ -87,9 +97,12 @@ const miniModePosition = ref<MiniModePosition>('left')
 const miniModeSize = reactive({ ...DEFAULT_MINI_SIZE })
 const miniModeClickThrough = ref(true)
 const windowControlStyle = ref<WindowControlStyle>('win')
+const globalShortcuts = ref<GlobalShortcutMap>({ ...DEFAULT_GLOBAL_SHORTCUTS })
+const failedGlobalShortcuts = ref<Partial<Record<GlobalShortcutAction, string>>>({})
 const isMaximized = ref(false)
 const isMiniMode = ref(false)
 const isSettingsOpen = ref(false)
+const settingsTab = ref<'general' | 'shortcuts'>('general')
 const addressInput = ref<InputInst | null>(null)
 const miniCloseButton = ref<HTMLButtonElement | null>(null)
 const draggingTabId = ref('')
@@ -273,6 +286,42 @@ function applyWindowControlStyle(value: string | number): void {
 
 function loadWindowControlStyle(): void {
   applyWindowControlStyle(localStorage.getItem(WINDOW_CONTROL_STYLE_KEY) || 'win')
+}
+
+async function applyGlobalShortcuts(shortcuts: GlobalShortcutMap, persist = true): Promise<void> {
+  const normalized = normalizeGlobalShortcuts(shortcuts)
+  globalShortcuts.value = normalized
+  if (persist) {
+    localStorage.setItem(GLOBAL_SHORTCUTS_KEY, JSON.stringify(normalized))
+  }
+  const result = await window.api.updateGlobalShortcuts(normalized)
+  globalShortcuts.value = result.shortcuts
+  failedGlobalShortcuts.value = result.failed
+}
+
+async function loadGlobalShortcuts(): Promise<void> {
+  const raw = localStorage.getItem(GLOBAL_SHORTCUTS_KEY)
+  if (!raw) {
+    await applyGlobalShortcuts(DEFAULT_GLOBAL_SHORTCUTS, false)
+    return
+  }
+
+  try {
+    await applyGlobalShortcuts(normalizeGlobalShortcuts(JSON.parse(raw)), false)
+  } catch {
+    await applyGlobalShortcuts(DEFAULT_GLOBAL_SHORTCUTS, false)
+  }
+}
+
+async function resetGlobalShortcuts(): Promise<void> {
+  await applyGlobalShortcuts({ ...DEFAULT_GLOBAL_SHORTCUTS })
+}
+
+async function handleShortcutRecordingChange(recording: boolean): Promise<void> {
+  const result = await window.api.setGlobalShortcutsPaused(recording)
+  if (!recording) {
+    failedGlobalShortcuts.value = result.failed
+  }
 }
 
 function isHomeUrl(url?: string): boolean {
@@ -877,6 +926,7 @@ onMounted(async () => {
   loadMiniModeSize()
   loadMiniModeClickThrough()
   loadWindowControlStyle()
+  void loadGlobalShortcuts()
   defaultHome.value = await window.api.getDefaultHome()
   if (!loadPersistedTabs()) openTab(defaultHome.value)
   await nextTick()
@@ -1054,50 +1104,67 @@ onUnmounted(() => {
         :bordered="false"
         size="small"
       >
-        <n-space vertical size="large">
-          <div class="settings-row">
-            <div class="settings-title">主题色</div>
-            <div class="theme-color-picker">
-              <n-color-picker
-                :value="themeColor"
-                :show-alpha="false"
-                :modes="['hex']"
-                @update:value="applyThemeColor"
+        <n-tabs v-model:value="settingsTab" type="line" animated>
+          <n-tab-pane name="general" tab="常规">
+            <n-space vertical size="large" class="pt-2">
+              <div class="settings-row">
+                <div class="settings-title">主题色</div>
+                <div class="theme-color-picker">
+                  <n-color-picker
+                    :value="themeColor"
+                    :show-alpha="false"
+                    :modes="['hex']"
+                    @update:value="applyThemeColor"
+                  />
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-title">小窗位置</div>
+                <n-radio-group
+                  v-model:value="miniModePosition"
+                  class="mini-position-group"
+                  button-style="solid"
+                  @update:value="applyMiniModePosition"
+                >
+                  <n-radio-button value="left">左下角</n-radio-button>
+                  <n-radio-button value="right">右下角</n-radio-button>
+                </n-radio-group>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-title">小窗穿透</div>
+                <n-switch :value="miniModeClickThrough" @update:value="applyMiniModeClickThrough" />
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-title">标题栏按钮</div>
+                <n-radio-group
+                  v-model:value="windowControlStyle"
+                  class="window-control-style-group"
+                  button-style="solid"
+                  @update:value="applyWindowControlStyle"
+                >
+                  <n-radio-button value="mac">Mac</n-radio-button>
+                  <n-radio-button value="win">Win</n-radio-button>
+                </n-radio-group>
+              </div>
+            </n-space>
+          </n-tab-pane>
+
+          <n-tab-pane name="shortcuts" tab="快捷键">
+            <div class="pt-2">
+              <GlobalShortcutSettings
+                :shortcuts="globalShortcuts"
+                :failed="failedGlobalShortcuts"
+                :active="isSettingsOpen && settingsTab === 'shortcuts'"
+                @update="applyGlobalShortcuts"
+                @reset="resetGlobalShortcuts"
+                @recording-change="handleShortcutRecordingChange"
               />
             </div>
-          </div>
-
-          <div class="settings-row">
-            <div class="settings-title">小窗位置</div>
-            <n-radio-group
-              v-model:value="miniModePosition"
-              class="mini-position-group"
-              button-style="solid"
-              @update:value="applyMiniModePosition"
-            >
-              <n-radio-button value="left">左下角</n-radio-button>
-              <n-radio-button value="right">右下角</n-radio-button>
-            </n-radio-group>
-          </div>
-
-          <div class="settings-row">
-            <div class="settings-title">小窗穿透</div>
-            <n-switch :value="miniModeClickThrough" @update:value="applyMiniModeClickThrough" />
-          </div>
-
-          <div class="settings-row">
-            <div class="settings-title">标题栏按钮</div>
-            <n-radio-group
-              v-model:value="windowControlStyle"
-              class="window-control-style-group"
-              button-style="solid"
-              @update:value="applyWindowControlStyle"
-            >
-              <n-radio-button value="mac">Mac</n-radio-button>
-              <n-radio-button value="win">Win</n-radio-button>
-            </n-radio-group>
-          </div>
-        </n-space>
+          </n-tab-pane>
+        </n-tabs>
       </n-modal>
 
       <section class="relative min-h-0 flex-1 overflow-hidden bg-[#050816]">
@@ -1223,6 +1290,7 @@ onUnmounted(() => {
         <HomePage
           v-if="activeTab && isActiveTabHome"
           class="absolute inset-0 z-10"
+          :mini-mode-shortcut="globalShortcuts.toggleMiniMode"
           @navigate="(url) => activeTab && navigateTab(activeTab, url)"
           @open-in-new-tab="(url) => handleNewTab(url)"
         />

@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
+import type { GlobalShortcutMap, GlobalShortcutRegistrationResult } from '../shared/shortcuts'
 
 const api = {
   minimizeWindow: (): Promise<void> => ipcRenderer.invoke('window:minimize'),
@@ -15,6 +16,14 @@ const api = {
     ipcRenderer.invoke('window:set-mini-click-through', enabled),
   showWindow: (): Promise<void> => ipcRenderer.invoke('window:show'),
   toggleMiniMode: (): Promise<void> => ipcRenderer.invoke('window:toggle-mini-mode'),
+  getGlobalShortcuts: (): Promise<GlobalShortcutRegistrationResult> =>
+    ipcRenderer.invoke('shortcuts:get'),
+  updateGlobalShortcuts: (
+    shortcuts: GlobalShortcutMap
+  ): Promise<GlobalShortcutRegistrationResult> =>
+    ipcRenderer.invoke('shortcuts:update', shortcuts),
+  setGlobalShortcutsPaused: (paused: boolean): Promise<GlobalShortcutRegistrationResult> =>
+    ipcRenderer.invoke('shortcuts:set-paused', paused),
   getDefaultHome: (): Promise<string> => ipcRenderer.invoke('app:get-default-home'),
   captureWebviewToClipboard: (webContentsId: number): Promise<boolean> =>
     ipcRenderer.invoke('webview:capture-to-clipboard', webContentsId),

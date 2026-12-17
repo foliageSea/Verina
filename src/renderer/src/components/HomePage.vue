@@ -11,6 +11,10 @@ type NavSite = {
   glow: string
 }
 
+const props = defineProps<{
+  miniModeShortcut?: string
+}>()
+
 const emit = defineEmits<{
   navigate: [url: string]
   openInNewTab: [url: string]
@@ -187,7 +191,9 @@ const sites: NavSite[] = [
       <div class="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-500">
         <span><kbd class="home-kbd">Ctrl+T</kbd> 新建标签</span>
         <span><kbd class="home-kbd">Ctrl+L</kbd> 聚焦地址栏</span>
-        <span><kbd class="home-kbd">Alt+2</kbd> 迷你模式</span>
+        <span v-if="props.miniModeShortcut"
+          ><kbd class="home-kbd">{{ props.miniModeShortcut }}</kbd> 迷你模式</span
+        >
       </div>
     </div>
   </div>

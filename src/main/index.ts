@@ -15,6 +15,14 @@ import {
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import {
+  DEFAULT_GLOBAL_SHORTCUTS,
+  GLOBAL_SHORTCUT_ACTIONS,
+  GlobalShortcutAction,
+  GlobalShortcutMap,
+  GlobalShortcutRegistrationResult,
+  normalizeGlobalShortcuts
+} from '../shared/shortcuts'
 
 const DEFAULT_HOME = 'verina://home'
 const MINI_WIDTH = 380
@@ -37,6 +45,9 @@ let previousWindowState: {
   bounds: Electron.Rectangle
   maximized: boolean
 } | null = null
+let currentGlobalShortcuts: GlobalShortcutMap = { ...DEFAULT_GLOBAL_SHORTCUTS }
+let failedGlobalShortcuts: Partial<Record<GlobalShortcutAction, string>> = {}
+let globalShortcutsPaused = false
 
 function sendToRenderer(channel: string, ...args: unknown[]): void {
   if (!mainWindow || mainWindow.isDestroyed()) return
@@ -233,6 +244,75 @@ function setMiniModeClickThrough(enabled: boolean): void {
 
 function updateMaximizedState(): void {
   sendToRenderer('window:maximized-changed', mainWindow?.isMaximized() ?? false)
+}
+
+function triggerGlobalShortcutAction(action: GlobalShortcutAction): void {
+  switch (action) {
+    case 'toggleVideo':
+      sendToRenderer('media:toggle-active-video')
+      break
+    case 'toggleMiniMode':
+      toggleMiniMode()
+      break
+    case 'fullscreenVideo':
+      sendToRenderer('media:fullscreen-active-video')
+      break
+    case 'seekBackward':
+      sendToRenderer('media:seek-active-video', -2)
+      break
+    case 'seekForward':
+      sendToRenderer('media:seek-active-video', 2)
+      break
+  }
+}
+
+function applyGlobalShortcuts(shortcuts: GlobalShortcutMap): GlobalShortcutRegistrationResult {
+  currentGlobalShortcuts = { ...shortcuts }
+  globalShortcut.unregisterAll()
+  failedGlobalShortcuts = {}
+
+  if (!globalShortcutsPaused) {
+    const registeredAccelerators = new Set<string>()
+    for (const action of GLOBAL_SHORTCUT_ACTIONS) {
+      const accelerator = currentGlobalShortcuts[action]
+      if (!accelerator) continue
+
+      const normalizedKey = accelerator.toLowerCase()
+      if (registeredAccelerators.has(normalizedKey)) {
+        failedGlobalShortcuts[action] = accelerator
+        continue
+      }
+
+      registeredAccelerators.add(normalizedKey)
+      try {
+        const registered = globalShortcut.register(accelerator, () => {
+          triggerGlobalShortcutAction(action)
+        })
+        if (!registered) {
+          failedGlobalShortcuts[action] = accelerator
+        }
+      } catch {
+        failedGlobalShortcuts[action] = accelerator
+      }
+    }
+  }
+
+  return {
+    shortcuts: { ...currentGlobalShortcuts },
+    failed: { ...failedGlobalShortcuts }
+  }
+}
+
+function setGlobalShortcutsPaused(paused: boolean): GlobalShortcutRegistrationResult {
+  globalShortcutsPaused = paused
+  if (paused) {
+    globalShortcut.unregisterAll()
+    return {
+      shortcuts: { ...currentGlobalShortcuts },
+      failed: { ...failedGlobalShortcuts }
+    }
+  }
+  return applyGlobalShortcuts(currentGlobalShortcuts)
 }
 
 function attachWebContentsHandlers(webContents: WebContents): void {
@@ -448,6 +528,16 @@ if (!gotSingleInstanceLock) {
     })
     ipcMain.handle('window:show', () => showMainWindow())
     ipcMain.handle('window:toggle-mini-mode', () => toggleMiniMode())
+    ipcMain.handle('shortcuts:get', () => ({
+      shortcuts: { ...currentGlobalShortcuts },
+      failed: { ...failedGlobalShortcuts }
+    }))
+    ipcMain.handle('shortcuts:update', (_event, shortcuts: unknown) =>
+      applyGlobalShortcuts(normalizeGlobalShortcuts(shortcuts))
+    )
+    ipcMain.handle('shortcuts:set-paused', (_event, paused: unknown) =>
+      setGlobalShortcutsPaused(paused === true)
+    )
     ipcMain.handle('app:get-default-home', () => DEFAULT_HOME)
     ipcMain.handle('webview:capture-to-clipboard', async (_event, webContentsId: unknown) => {
       if (typeof webContentsId !== 'number') return false
@@ -465,25 +555,7 @@ if (!gotSingleInstanceLock) {
     createTray()
     createWindow()
 
-    globalShortcut.register('Alt+1', () => {
-      sendToRenderer('media:toggle-active-video')
-    })
-
-    globalShortcut.register('Alt+2', () => {
-      toggleMiniMode()
-    })
-
-    globalShortcut.register('Alt+3', () => {
-      sendToRenderer('media:fullscreen-active-video')
-    })
-
-    globalShortcut.register('Alt+J', () => {
-      sendToRenderer('media:seek-active-video', -2)
-    })
-
-    globalShortcut.register('Alt+K', () => {
-      sendToRenderer('media:seek-active-video', 2)
-    })
+    applyGlobalShortcuts(currentGlobalShortcuts)
 
     app.on('activate', function () {
       if (BrowserWindow.getAllWindows().length === 0) createWindow()
