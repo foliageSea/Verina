@@ -3,7 +3,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Camera,
+  Check,
   Copy,
+  ExternalLink,
   Globe2,
   Home,
   Loader2,
@@ -80,6 +82,18 @@ type WebviewElement = HTMLElement & {
 
 const HOME_URL = 'verina://home'
 const HOME_TITLE = '导航页'
+const ABOUT_LINKS = [
+  {
+    key: 'website',
+    label: '官方网站',
+    url: 'https://foliagesea.github.io/Verina/'
+  },
+  {
+    key: 'repo',
+    label: '开源仓库',
+    url: 'https://github.com/foliageSea/Verina'
+  }
+] as const
 const STORAGE_KEY = 'verina.tabs'
 const THEME_COLOR_KEY = 'verina.themeColor'
 const MINI_POSITION_KEY = 'verina.miniPosition'
@@ -105,7 +119,8 @@ const failedGlobalShortcuts = ref<Partial<Record<GlobalShortcutAction, string>>>
 const isMaximized = ref(false)
 const isMiniMode = ref(false)
 const isSettingsOpen = ref(false)
-const settingsTab = ref<'general' | 'shortcuts'>('general')
+const settingsTab = ref<'general' | 'shortcuts' | 'about'>('general')
+const copiedAboutLinkKey = ref('')
 const addressInput = ref<InputInst | null>(null)
 const miniCloseButton = ref<HTMLButtonElement | null>(null)
 const draggingTabId = ref('')
@@ -116,6 +131,7 @@ const webviews = new Map<string, WebviewElement>()
 const cleanupCallbacks: Array<() => void> = []
 let miniControlsInteractive = false
 let screenshotCopiedTimer: number | null = null
+let aboutLinkCopiedTimer: number | null = null
 let miniResizeStart: { x: number; y: number; width: number; height: number } | null = null
 
 const activeTab = computed(() => tabs.find((tab) => tab.id === activeTabId.value) ?? tabs[0])
@@ -923,6 +939,24 @@ function handleNewTab(url?: string): void {
   openTab(url ? normalizeUrl(url) : defaultHome.value)
 }
 
+function openAboutLink(url: string): void {
+  void window.api.openExternal(url)
+}
+
+async function copyAboutLink(key: string, url: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(url)
+    copiedAboutLinkKey.value = key
+    if (aboutLinkCopiedTimer) window.clearTimeout(aboutLinkCopiedTimer)
+    aboutLinkCopiedTimer = window.setTimeout(() => {
+      copiedAboutLinkKey.value = ''
+      aboutLinkCopiedTimer = null
+    }, 1400)
+  } catch {
+    // Ignore clipboard write errors.
+  }
+}
+
 function focusAddress(): void {
   nextTick(() => {
     addressInput.value?.focus()
@@ -986,6 +1020,7 @@ onMounted(async () => {
     window.removeEventListener('mouseleave', disableMiniControlsInteractivity)
     stopMiniResize()
     if (screenshotCopiedTimer) window.clearTimeout(screenshotCopiedTimer)
+    if (aboutLinkCopiedTimer) window.clearTimeout(aboutLinkCopiedTimer)
     disableMiniControlsInteractivity()
   })
 })
@@ -1205,6 +1240,114 @@ onUnmounted(() => {
                 @reset="resetGlobalShortcuts"
                 @recording-change="handleShortcutRecordingChange"
               />
+            </div>
+          </n-tab-pane>
+
+          <n-tab-pane name="about" tab="关于">
+            <div class="flex flex-col gap-3.5 pt-2">
+              <!-- 品牌信息卡 -->
+              <div
+                class="relative flex items-center gap-3.5 overflow-hidden rounded-xl border border-white/10 bg-slate-950/65 p-3.5"
+              >
+                <div
+                  class="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full blur-2xl"
+                  style="background: radial-gradient(circle, hsl(var(--primary) / 0.22), transparent 70%)"
+                />
+                <div
+                  class="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white shadow-sm"
+                >
+                  <svg viewBox="0 0 512 512" class="h-9 w-9" fill="none" aria-hidden="true">
+                    <path d="M104 128 L188 128 L284 384 L208 384 Z" fill="#0A0A0C" />
+                    <path d="M324 128 L408 128 L316 368 L276 260 Z" fill="#0A0A0C" />
+                  </svg>
+                </div>
+                <div class="relative min-w-0 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-base font-semibold tracking-tight text-slate-100">Verina</span>
+                    <span
+                      class="rounded-full border border-primary/30 bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-medium text-primary"
+                    >
+                      开源项目
+                    </span>
+                  </div>
+                  <p class="mt-1 text-xs leading-relaxed text-slate-400">
+                    专为游戏攻略视频跟跑设计的桌面置顶穿透小窗应用
+                  </p>
+                </div>
+              </div>
+
+              <!-- 链接列表 -->
+              <div
+                class="overflow-hidden rounded-xl border border-white/10 bg-slate-950/55 divide-y divide-white/[0.06]"
+              >
+                <div
+                  v-for="link in ABOUT_LINKS"
+                  :key="link.key"
+                  role="button"
+                  tabindex="0"
+                  class="group flex cursor-pointer items-center gap-3 px-3.5 py-3 transition hover:bg-white/[0.04]"
+                  @click="openAboutLink(link.url)"
+                  @keydown.enter.prevent="openAboutLink(link.url)"
+                >
+                  <div
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-slate-900/90 text-slate-300 transition group-hover:border-primary/35 group-hover:text-primary"
+                  >
+                    <Globe2 v-if="link.key === 'website'" class="h-4 w-4" />
+                    <svg
+                      v-else
+                      viewBox="0 0 24 24"
+                      class="h-4 w-4 fill-current"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                      />
+                    </svg>
+                  </div>
+
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5">
+                      <span
+                        class="text-sm font-medium text-slate-100 transition group-hover:text-primary"
+                      >
+                        {{ link.label }}
+                      </span>
+                    </div>
+                    <div class="mt-0.5 truncate font-mono text-[11px] text-slate-400">
+                      {{ link.url }}
+                    </div>
+                  </div>
+
+                  <div class="flex shrink-0 items-center gap-1" @click.stop>
+                    <n-button
+                      size="tiny"
+                      quaternary
+                      circle
+                      :title="copiedAboutLinkKey === link.key ? '已复制' : `复制${link.label}`"
+                      @click="copyAboutLink(link.key, link.url)"
+                    >
+                      <template #icon>
+                        <Check
+                          v-if="copiedAboutLinkKey === link.key"
+                          class="h-3.5 w-3.5 text-emerald-400"
+                        />
+                        <Copy v-else class="h-3.5 w-3.5" />
+                      </template>
+                    </n-button>
+                    <n-button
+                      size="tiny"
+                      quaternary
+                      circle
+                      title="在浏览器中打开"
+                      @click="openAboutLink(link.url)"
+                    >
+                      <template #icon>
+                        <ExternalLink class="h-3.5 w-3.5" />
+                      </template>
+                    </n-button>
+                  </div>
+                </div>
+              </div>
             </div>
           </n-tab-pane>
         </n-tabs>

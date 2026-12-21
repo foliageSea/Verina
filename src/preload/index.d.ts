@@ -16,6 +16,7 @@ export interface VerinaAPI {
   updateGlobalShortcuts: (shortcuts: GlobalShortcutMap) => Promise<GlobalShortcutRegistrationResult>
   setGlobalShortcutsPaused: (paused: boolean) => Promise<GlobalShortcutRegistrationResult>
   getDefaultHome: () => Promise<string>
+  openExternal: (url: string) => Promise<boolean>
   fetchSiteMetadata: (url: string) => Promise<SiteMetadataResult>
   captureWebviewToClipboard: (webContentsId: number) => Promise<boolean>
   onWindowMaximizedChange: (callback: (maximized: boolean) => void) => () => void

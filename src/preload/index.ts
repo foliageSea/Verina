@@ -26,6 +26,7 @@ const api = {
   setGlobalShortcutsPaused: (paused: boolean): Promise<GlobalShortcutRegistrationResult> =>
     ipcRenderer.invoke('shortcuts:set-paused', paused),
   getDefaultHome: (): Promise<string> => ipcRenderer.invoke('app:get-default-home'),
+  openExternal: (url: string): Promise<boolean> => ipcRenderer.invoke('app:open-external', url),
   fetchSiteMetadata: (url: string): Promise<SiteMetadataResult> =>
     ipcRenderer.invoke('site:fetch-metadata', url),
   captureWebviewToClipboard: (webContentsId: number): Promise<boolean> =>

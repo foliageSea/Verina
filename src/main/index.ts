@@ -540,6 +540,11 @@ if (!gotSingleInstanceLock) {
       setGlobalShortcutsPaused(paused === true)
     )
     ipcMain.handle('app:get-default-home', () => DEFAULT_HOME)
+    ipcMain.handle('app:open-external', async (_event, rawUrl: unknown) => {
+      if (typeof rawUrl !== 'string' || !isWebUrl(rawUrl)) return false
+      await shell.openExternal(rawUrl)
+      return true
+    })
     ipcMain.handle('site:fetch-metadata', async (_event, rawUrl: unknown) => {
       if (typeof rawUrl !== 'string') {
         return {
