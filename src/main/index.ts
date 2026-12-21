@@ -23,6 +23,7 @@ import {
   GlobalShortcutRegistrationResult,
   normalizeGlobalShortcuts
 } from '../shared/shortcuts'
+import { fetchSiteMetadata } from './siteMetadata'
 
 const DEFAULT_HOME = 'verina://home'
 const MINI_WIDTH = 380
@@ -539,6 +540,20 @@ if (!gotSingleInstanceLock) {
       setGlobalShortcutsPaused(paused === true)
     )
     ipcMain.handle('app:get-default-home', () => DEFAULT_HOME)
+    ipcMain.handle('site:fetch-metadata', async (_event, rawUrl: unknown) => {
+      if (typeof rawUrl !== 'string') {
+        return {
+          ok: false,
+          url: '',
+          domain: '',
+          title: '',
+          description: '',
+          favicon: '',
+          error: '请输入有效的网址'
+        }
+      }
+      return fetchSiteMetadata(rawUrl)
+    })
     ipcMain.handle('webview:capture-to-clipboard', async (_event, webContentsId: unknown) => {
       if (typeof webContentsId !== 'number') return false
 

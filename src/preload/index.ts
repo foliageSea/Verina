@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import type { GlobalShortcutMap, GlobalShortcutRegistrationResult } from '../shared/shortcuts'
+import type { SiteMetadataResult } from '../shared/sites'
 
 const api = {
   minimizeWindow: (): Promise<void> => ipcRenderer.invoke('window:minimize'),
@@ -25,6 +26,8 @@ const api = {
   setGlobalShortcutsPaused: (paused: boolean): Promise<GlobalShortcutRegistrationResult> =>
     ipcRenderer.invoke('shortcuts:set-paused', paused),
   getDefaultHome: (): Promise<string> => ipcRenderer.invoke('app:get-default-home'),
+  fetchSiteMetadata: (url: string): Promise<SiteMetadataResult> =>
+    ipcRenderer.invoke('site:fetch-metadata', url),
   captureWebviewToClipboard: (webContentsId: number): Promise<boolean> =>
     ipcRenderer.invoke('webview:capture-to-clipboard', webContentsId),
   onWindowMaximizedChange: (callback: (maximized: boolean) => void): (() => void) => {

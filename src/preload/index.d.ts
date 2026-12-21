@@ -1,5 +1,6 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
 import type { GlobalShortcutMap, GlobalShortcutRegistrationResult } from '../shared/shortcuts'
+import type { SiteMetadataResult } from '../shared/sites'
 
 export interface VerinaAPI {
   minimizeWindow: () => Promise<void>
@@ -15,6 +16,7 @@ export interface VerinaAPI {
   updateGlobalShortcuts: (shortcuts: GlobalShortcutMap) => Promise<GlobalShortcutRegistrationResult>
   setGlobalShortcutsPaused: (paused: boolean) => Promise<GlobalShortcutRegistrationResult>
   getDefaultHome: () => Promise<string>
+  fetchSiteMetadata: (url: string) => Promise<SiteMetadataResult>
   captureWebviewToClipboard: (webContentsId: number) => Promise<boolean>
   onWindowMaximizedChange: (callback: (maximized: boolean) => void) => () => void
   onMiniModeChange: (callback: (enabled: boolean) => void) => () => void

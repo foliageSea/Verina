@@ -13,6 +13,7 @@ import {
   RefreshCw,
   Settings,
   Square,
+  Star,
   X
 } from 'lucide-vue-next'
 import GlobalShortcutSettings from './components/GlobalShortcutSettings.vue'
@@ -23,6 +24,8 @@ import {
   type GlobalShortcutAction,
   type GlobalShortcutMap
 } from '../../shared/shortcuts'
+import { normalizeSiteUrl } from '../../shared/sites'
+import { addNavSite, findNavSiteByUrl, loadNavSites, removeNavSite } from './lib/navSites'
 import {
   darkTheme,
   NButton,
@@ -117,6 +120,12 @@ let miniResizeStart: { x: number; y: number; width: number; height: number } | n
 
 const activeTab = computed(() => tabs.find((tab) => tab.id === activeTabId.value) ?? tabs[0])
 const isActiveTabHome = computed(() => isHomeUrl(activeTab.value?.url))
+const activeNavSite = computed(() =>
+  isActiveTabHome.value ? undefined : findNavSiteByUrl(activeTab.value?.url)
+)
+const canToggleActiveSiteQuickNav = computed(
+  () => !isActiveTabHome.value && Boolean(activeTab.value?.url && normalizeSiteUrl(activeTab.value.url))
+)
 const loadedTabs = computed(() =>
   loadedTabIds
     .map((id) => tabs.find((tab) => tab.id === id))
@@ -732,6 +741,24 @@ function reload(): void {
   getActiveWebview()?.reload()
 }
 
+function toggleActiveTabQuickNav(): void {
+  const tab = activeTab.value
+  if (!tab || isHomeUrl(tab.url)) return
+
+  const existing = findNavSiteByUrl(tab.url)
+  if (existing) {
+    removeNavSite(existing.id)
+    return
+  }
+
+  addNavSite({
+    url: tab.url,
+    name: tab.title && tab.title !== '新标签页' ? tab.title : '',
+    favicon: tab.favicon,
+    fetchMetadataIfMissing: true
+  })
+}
+
 async function captureActivePageToClipboard(): Promise<void> {
   const webview = getActiveWebview()
   if (!webview || isCapturingPage.value) return
@@ -921,6 +948,7 @@ watch(activeTabId, () => {
 })
 
 onMounted(async () => {
+  loadNavSites()
   loadThemeColor()
   loadMiniModePosition()
   loadMiniModeSize()
@@ -1088,6 +1116,21 @@ onUnmounted(() => {
             placeholder="输入网址或搜索内容"
           />
         </form>
+
+        <n-button
+          quaternary
+          circle
+          :disabled="!canToggleActiveSiteQuickNav"
+          :title="activeNavSite ? '已在快速导航中（点击移除）' : '添加到快速导航'"
+          @click="toggleActiveTabQuickNav"
+        >
+          <template #icon>
+            <Star
+              class="h-4 w-4 transition-colors"
+              :class="activeNavSite ? 'fill-current text-primary' : ''"
+            />
+          </template>
+        </n-button>
 
         <n-button quaternary circle title="设置" @click="isSettingsOpen = true">
           <template #icon>
