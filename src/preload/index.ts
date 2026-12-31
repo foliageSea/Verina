@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import type { GlobalShortcutMap, GlobalShortcutRegistrationResult } from '../shared/shortcuts'
 import type { SiteMetadataResult } from '../shared/sites'
+import type { UpdateState } from '../shared/updater'
 
 const api = {
   minimizeWindow: (): Promise<void> => ipcRenderer.invoke('window:minimize'),
@@ -31,6 +32,16 @@ const api = {
     ipcRenderer.invoke('site:fetch-metadata', url),
   captureWebviewToClipboard: (webContentsId: number): Promise<boolean> =>
     ipcRenderer.invoke('webview:capture-to-clipboard', webContentsId),
+  getUpdateState: (): Promise<UpdateState> => ipcRenderer.invoke('updater:get-state'),
+  checkForUpdates: (): Promise<UpdateState> => ipcRenderer.invoke('updater:check'),
+  downloadUpdate: (): Promise<UpdateState> => ipcRenderer.invoke('updater:download'),
+  quitAndInstallUpdate: (): Promise<boolean> => ipcRenderer.invoke('updater:install'),
+  onUpdateStateChange: (callback: (state: UpdateState) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, state: UpdateState): void =>
+      callback(state)
+    ipcRenderer.on('updater:state-changed', listener)
+    return () => ipcRenderer.removeListener('updater:state-changed', listener)
+  },
   onWindowMaximizedChange: (callback: (maximized: boolean) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, maximized: boolean): void =>
       callback(maximized)

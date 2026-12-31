@@ -24,6 +24,13 @@ import {
   normalizeGlobalShortcuts
 } from '../shared/shortcuts'
 import { fetchSiteMetadata } from './siteMetadata'
+import {
+  checkForUpdates,
+  downloadUpdate,
+  getUpdateState,
+  initAutoUpdater,
+  quitAndInstallUpdate
+} from './updater'
 
 const DEFAULT_HOME = 'verina://home'
 const MINI_WIDTH = 380
@@ -571,9 +578,20 @@ if (!gotSingleInstanceLock) {
       clipboard.writeImage(image)
       return true
     })
+    ipcMain.handle('updater:get-state', () => getUpdateState())
+    ipcMain.handle('updater:check', () => checkForUpdates())
+    ipcMain.handle('updater:download', () => downloadUpdate())
+    ipcMain.handle('updater:install', () => quitAndInstallUpdate())
 
     createTray()
     createWindow()
+
+    initAutoUpdater({
+      onStateChange: (state) => sendToRenderer('updater:state-changed', state),
+      onBeforeQuitAndInstall: () => {
+        isQuitting = true
+      }
+    })
 
     applyGlobalShortcuts(currentGlobalShortcuts)
 

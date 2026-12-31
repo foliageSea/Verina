@@ -1,6 +1,7 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
 import type { GlobalShortcutMap, GlobalShortcutRegistrationResult } from '../shared/shortcuts'
 import type { SiteMetadataResult } from '../shared/sites'
+import type { UpdateState } from '../shared/updater'
 
 export interface VerinaAPI {
   minimizeWindow: () => Promise<void>
@@ -19,6 +20,11 @@ export interface VerinaAPI {
   openExternal: (url: string) => Promise<boolean>
   fetchSiteMetadata: (url: string) => Promise<SiteMetadataResult>
   captureWebviewToClipboard: (webContentsId: number) => Promise<boolean>
+  getUpdateState: () => Promise<UpdateState>
+  checkForUpdates: () => Promise<UpdateState>
+  downloadUpdate: () => Promise<UpdateState>
+  quitAndInstallUpdate: () => Promise<boolean>
+  onUpdateStateChange: (callback: (state: UpdateState) => void) => () => void
   onWindowMaximizedChange: (callback: (maximized: boolean) => void) => () => void
   onMiniModeChange: (callback: (enabled: boolean) => void) => () => void
   onMiniModeSizeChange: (callback: (width: number, height: number) => void) => () => void

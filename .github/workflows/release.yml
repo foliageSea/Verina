@@ -68,7 +68,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.release.tag_name }}
-          files: dist/*.exe
+          files: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
           fail_on_unmatched_files: false
 
       - name: Upload test artifact
@@ -76,5 +79,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Verina-Windows-Build
-          path: dist/*.exe
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
           retention-days: 3

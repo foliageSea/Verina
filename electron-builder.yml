@@ -40,7 +40,8 @@ deb:
   artifactName: ${productName}-${version}.${ext}
 npmRebuild: false
 publish:
-  provider: generic
-  url: https://example.com/auto-updates
+  provider: github
+  owner: foliageSea
+  repo: Verina
 electronDownload:
   mirror: https://npmmirror.com/mirrors/electron/

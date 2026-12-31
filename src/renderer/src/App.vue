@@ -5,6 +5,7 @@ import {
   Camera,
   Check,
   Copy,
+  Download,
   ExternalLink,
   Globe2,
   Home,
@@ -27,6 +28,7 @@ import {
   type GlobalShortcutMap
 } from '../../shared/shortcuts'
 import { normalizeSiteUrl } from '../../shared/sites'
+import type { UpdateState } from '../../shared/updater'
 import { addNavSite, findNavSiteByUrl, loadNavSites, removeNavSite } from './lib/navSites'
 import {
   darkTheme,
@@ -121,6 +123,17 @@ const isMiniMode = ref(false)
 const isSettingsOpen = ref(false)
 const settingsTab = ref<'general' | 'shortcuts' | 'about'>('general')
 const copiedAboutLinkKey = ref('')
+const updateState = ref<UpdateState>({
+  status: 'idle',
+  currentVersion: '',
+  latestVersion: null,
+  progress: 0,
+  bytesPerSecond: 0,
+  transferred: 0,
+  total: 0,
+  message: '',
+  releaseDate: null
+})
 const addressInput = ref<InputInst | null>(null)
 const miniCloseButton = ref<HTMLButtonElement | null>(null)
 const draggingTabId = ref('')
@@ -148,6 +161,38 @@ const loadedTabs = computed(() =>
     .filter((tab): tab is BrowserTab => Boolean(tab))
 )
 const hasLoadedBackgroundTabs = computed(() => loadedTabIds.some((id) => id !== activeTabId.value))
+const hasPendingUpdate = computed(
+  () => updateState.value.status === 'available' || updateState.value.status === 'downloaded'
+)
+const updateStatusText = computed(() => {
+  if (updateState.value.message) return updateState.value.message
+  if (updateState.value.status === 'idle') return '点击检查是否有可用的新版本'
+  return ''
+})
+
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'
+  const units = ['B', 'KB', 'MB', 'GB']
+  let value = bytes
+  let unitIndex = 0
+  while (value >= 1024 && unitIndex < units.length - 1) {
+    value /= 1024
+    unitIndex += 1
+  }
+  return `${value >= 10 ? value.toFixed(1) : value.toFixed(2)} ${units[unitIndex]}`
+}
+
+async function handleCheckForUpdates(): Promise<void> {
+  updateState.value = await window.api.checkForUpdates()
+}
+
+async function handleDownloadUpdate(): Promise<void> {
+  updateState.value = await window.api.downloadUpdate()
+}
+
+async function handleInstallUpdate(): Promise<void> {
+  await window.api.quitAndInstallUpdate()
+}
 const naiveThemeOverrides = computed<GlobalThemeOverrides>(() => ({
   common: {
     primaryColor: themeColor.value,
@@ -989,11 +1034,15 @@ onMounted(async () => {
   loadMiniModeClickThrough()
   loadWindowControlStyle()
   void loadGlobalShortcuts()
+  updateState.value = await window.api.getUpdateState()
   defaultHome.value = await window.api.getDefaultHome()
   if (!loadPersistedTabs()) openTab(defaultHome.value)
   await nextTick()
 
   cleanupCallbacks.push(
+    window.api.onUpdateStateChange((state) => {
+      updateState.value = state
+    }),
     window.api.onWindowMaximizedChange((value) => {
       isMaximized.value = value
     }),
@@ -1167,10 +1216,20 @@ onUnmounted(() => {
           </template>
         </n-button>
 
-        <n-button quaternary circle title="设置" @click="isSettingsOpen = true">
+        <n-button
+          quaternary
+          circle
+          class="relative"
+          :title="hasPendingUpdate ? '设置（有新版本可用）' : '设置'"
+          @click="isSettingsOpen = true"
+        >
           <template #icon>
             <Settings class="h-4 w-4" />
           </template>
+          <span
+            v-if="hasPendingUpdate"
+            class="pointer-events-none absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-slate-950"
+          />
         </n-button>
       </section>
 
@@ -1265,6 +1324,12 @@ onUnmounted(() => {
                   <div class="flex items-center gap-2">
                     <span class="text-base font-semibold tracking-tight text-slate-100">Verina</span>
                     <span
+                      v-if="updateState.currentVersion"
+                      class="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-300"
+                    >
+                      v{{ updateState.currentVersion }}
+                    </span>
+                    <span
                       class="rounded-full border border-primary/30 bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-medium text-primary"
                     >
                       开源项目
@@ -1273,6 +1338,100 @@ onUnmounted(() => {
                   <p class="mt-1 text-xs leading-relaxed text-slate-400">
                     专为游戏攻略视频跟跑设计的桌面置顶穿透小窗应用
                   </p>
+                </div>
+              </div>
+
+              <!-- 版本更新卡 -->
+              <div
+                class="flex flex-col gap-2.5 rounded-xl border border-white/10 bg-slate-950/55 p-3.5"
+              >
+                <div class="flex items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm font-medium text-slate-100">应用更新</span>
+                      <span
+                        v-if="
+                          updateState.latestVersion &&
+                          (updateState.status === 'available' ||
+                            updateState.status === 'downloading' ||
+                            updateState.status === 'downloaded')
+                        "
+                        class="rounded-full border border-primary/30 bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-medium text-primary"
+                      >
+                        v{{ updateState.latestVersion }}
+                      </span>
+                    </div>
+                    <p
+                      class="mt-1 text-xs leading-relaxed"
+                      :class="
+                        updateState.status === 'error'
+                          ? 'text-rose-400'
+                          : updateState.status === 'downloaded'
+                            ? 'text-emerald-400'
+                            : 'text-slate-400'
+                      "
+                    >
+                      {{ updateStatusText }}
+                    </p>
+                  </div>
+
+                  <div class="flex shrink-0 items-center gap-1.5">
+                    <n-button
+                      v-if="updateState.status === 'available'"
+                      size="small"
+                      type="primary"
+                      @click="handleDownloadUpdate"
+                    >
+                      <template #icon>
+                        <Download class="h-3.5 w-3.5" />
+                      </template>
+                      下载更新
+                    </n-button>
+                    <n-button
+                      v-else-if="updateState.status === 'downloaded'"
+                      size="small"
+                      type="primary"
+                      @click="handleInstallUpdate"
+                    >
+                      重启安装
+                    </n-button>
+                    <n-button
+                      v-else
+                      size="small"
+                      secondary
+                      :loading="
+                        updateState.status === 'checking' || updateState.status === 'downloading'
+                      "
+                      :disabled="
+                        updateState.status === 'checking' || updateState.status === 'downloading'
+                      "
+                      @click="handleCheckForUpdates"
+                    >
+                      <template #icon>
+                        <RefreshCw class="h-3.5 w-3.5" />
+                      </template>
+                      {{ updateState.status === 'downloading' ? '下载中' : '检查更新' }}
+                    </n-button>
+                  </div>
+                </div>
+
+                <div v-if="updateState.status === 'downloading'" class="space-y-1">
+                  <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      class="h-full rounded-full bg-primary transition-all duration-200"
+                      :style="{ width: `${updateState.progress}%` }"
+                    />
+                  </div>
+                  <div class="flex items-center justify-between font-mono text-[11px] text-slate-400">
+                    <span>
+                      {{ formatBytes(updateState.transferred) }} /
+                      {{ formatBytes(updateState.total) }}
+                    </span>
+                    <span>
+                      {{ formatBytes(updateState.bytesPerSecond) }}/s ·
+                      {{ Math.round(updateState.progress) }}%
+                    </span>
+                  </div>
                 </div>
               </div>
 
